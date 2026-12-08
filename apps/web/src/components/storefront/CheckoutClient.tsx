@@ -7,8 +7,9 @@ import { Copy } from "lucide-react";
 import { getCartCount, getCartSubtotal, useCartStore } from "@/stores/cartStore";
 import { useCheckoutDraftStore } from "@/stores/checkoutDraftStore";
 import { useAppDataStore } from "@/stores/appDataStore";
-import { useAuthStore, useCurrentUser } from "@/stores/authStore";
+import { useCurrentUser } from "@/stores/authStore";
 import { useToastStore } from "@/stores/toastStore";
+import { useMounted } from "@/lib/useMounted";
 import { SITE_CONFIG } from "@/lib/config";
 import { checkoutSchema } from "@/lib/validation";
 import { formatTk, generateOrderNumber, getDeliveryArea } from "@/lib/format";
@@ -35,10 +36,10 @@ type FieldErrors = Partial<
 
 export function CheckoutClient() {
   const router = useRouter();
-  const { items, hydrated, clearCart } = useCartStore();
+  const { items, clearCart } = useCartStore();
+  const hydrated = useMounted();
   const draft = useCheckoutDraftStore();
   const addOrder = useAppDataStore((s) => s.addOrder);
-  const authHydrated = useAuthStore((s) => s.hydrated);
   const currentUser = useCurrentUser();
   const showToast = useToastStore((s) => s.showToast);
 
@@ -51,7 +52,7 @@ export function CheckoutClient() {
   const total = subtotal + deliveryArea.feeTk;
 
   useEffect(() => {
-    if (!authHydrated || !currentUser) return;
+    if (!hydrated || !currentUser) return;
     if (!draft.customerName && currentUser.name) {
       draft.updateField("customerName", currentUser.name);
     }
@@ -65,7 +66,7 @@ export function CheckoutClient() {
       draft.updateField("areaId", currentUser.defaultAreaId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authHydrated, currentUser?.id]);
+  }, [hydrated, currentUser?.id]);
 
   useEffect(() => {
     if (hydrated && items.length > 0) {

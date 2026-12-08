@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { getCartSubtotal, useCartStore } from "@/stores/cartStore";
+import { useMounted } from "@/lib/useMounted";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
@@ -15,7 +16,8 @@ import { SITE_CONFIG } from "@/lib/config";
 
 export function CartPageClient() {
   const router = useRouter();
-  const { items, hydrated, updateQuantity, removeItem } = useCartStore();
+  const { items, updateQuantity, removeItem } = useCartStore();
+  const hydrated = useMounted();
   const subtotal = getCartSubtotal(items);
   const minDelivery = SITE_CONFIG.deliveryAreas[0].feeTk;
 

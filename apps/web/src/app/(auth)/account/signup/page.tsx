@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { useAuthStore, useCurrentUser } from "@/stores/authStore";
 import { useToastStore } from "@/stores/toastStore";
+import { useMounted } from "@/lib/useMounted";
 import { SITE_CONFIG } from "@/lib/config";
 import { bdPhoneSchema } from "@/lib/validation";
-import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Input";
 
@@ -24,9 +24,7 @@ const signUpSchema = z
         (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
         "Enter a valid email address (or leave blank)."
       ),
-    password: z
-      .string()
-      .min(6, "Password must be at least 6 characters."),
+    password: z.string().min(6, "Password must be at least 6 characters."),
     confirmPassword: z.string(),
     defaultAreaId: z.string().min(1),
     defaultAddress: z.string().trim().max(250).optional(),
@@ -46,7 +44,7 @@ type SignUpErrors = Partial<
 export default function CustomerSignUpPage() {
   const router = useRouter();
   const signUp = useAuthStore((s) => s.signUp);
-  const hydrated = useAuthStore((s) => s.hydrated);
+  const hydrated = useMounted();
   const currentUser = useCurrentUser();
   const showToast = useToastStore((s) => s.showToast);
 
@@ -112,46 +110,39 @@ export default function CustomerSignUpPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[520px] px-4 py-6 sm:px-5 lg:py-10">
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Sign Up" },
-        ]}
-      />
-
+    <div className="mx-auto w-full max-w-[480px]">
       <div className="rounded-[12px] border border-line-300 bg-surface p-6 sm:p-8">
-        {/* Clean Mode Switcher: Sign In / Sign Up */}
-        <div className="mb-6 grid grid-cols-2 rounded-[8px] border border-line-300 bg-porcelain-100 p-1 text-[14px] font-semibold">
+        <div className="text-center">
           <Link
-            href="/account/login"
-            className="flex min-h-[40px] items-center justify-center rounded-[6px] text-slate-600 transition-colors duration-150 hover:text-green-600"
+            href="/"
+            aria-label="Go to Aarot home page"
+            className="inline-flex items-baseline font-display text-[48px] font-extrabold leading-none tracking-tight text-green-600 transition-opacity duration-150 hover:opacity-90 sm:text-[54px]"
           >
-            Sign In
+            <span>{SITE_CONFIG.name.toLowerCase()}</span>
+            <span className="text-marigold-400" aria-hidden="true">
+              .
+            </span>
           </Link>
-          <span className="flex min-h-[40px] items-center justify-center rounded-[6px] bg-green-600 text-white">
-            Sign Up
-          </span>
-        </div>
 
-        <h1 className="text-[26px] text-ink-900 sm:text-[30px]">
-          Create your account
-        </h1>
-        <p className="mt-1.5 text-[14px] text-slate-600">
-          Save your mobile number and delivery address for faster repeat
-          ordering.
-        </p>
+          <h1 className="mt-4 text-[24px] leading-tight text-ink-900 sm:text-[26px]">
+            Create Account
+          </h1>
+          <p className="mt-1.5 text-[14px] text-slate-600">
+            Save your mobile number and delivery address for faster repeat
+            ordering.
+          </p>
+        </div>
 
         {formError ? (
           <div
             role="alert"
-            className="mt-4 rounded-[8px] border border-brick-600 bg-porcelain-100 p-3 text-[13px] font-semibold text-brick-600"
+            className="mt-5 rounded-[8px] border border-brick-600 bg-porcelain-100 p-3 text-[13px] font-semibold text-brick-600"
           >
             {formError}
           </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} noValidate className="mt-5 flex flex-col gap-4">
+        <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
           <Input
             id="signup-name"
             label="Full name"

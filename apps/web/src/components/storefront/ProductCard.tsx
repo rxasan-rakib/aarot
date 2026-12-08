@@ -24,6 +24,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
+  const openDrawer = useCartStore((s) => s.openDrawer);
   const showToast = useToastStore((s) => s.showToast);
 
   const isOutOfStock = product.stockStatus === "out_of_stock";
@@ -54,13 +55,18 @@ export function ProductCard({
     });
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (isOutOfStock) return;
     pushToCart();
     showToast(`Added ${product.name} to cart`);
+    openDrawer();
   };
 
-  const handleBuyNow = () => {
+  const handleBuyNow = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (isOutOfStock) return;
     pushToCart();
     router.push("/checkout");
@@ -131,6 +137,7 @@ export function ProductCard({
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={handleAddToCart}
               className="inline-flex min-h-[40px] items-center justify-center rounded-[8px] border border-green-600 bg-green-600 px-2 text-[12px] font-semibold text-white transition-colors duration-150 hover:brightness-95 cursor-pointer sm:text-[13px]"
             >
@@ -138,6 +145,7 @@ export function ProductCard({
             </button>
             <button
               type="button"
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={handleBuyNow}
               className="inline-flex min-h-[40px] items-center justify-center rounded-[8px] border border-green-600 bg-surface px-2 text-[12px] font-semibold text-green-600 transition-colors duration-150 hover:bg-porcelain-100 cursor-pointer sm:text-[13px]"
             >

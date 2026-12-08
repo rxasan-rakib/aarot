@@ -17,8 +17,9 @@ import {
 } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/config";
 import { useAppDataStore } from "@/stores/appDataStore";
-import { useAuthStore, useCurrentUser } from "@/stores/authStore";
+import { useCurrentUser } from "@/stores/authStore";
 import { getCartCount, useCartStore } from "@/stores/cartStore";
+import { useMounted } from "@/lib/useMounted";
 import { searchCategories, searchProducts } from "@/lib/search";
 import { formatTk } from "@/lib/format";
 import { Drawer } from "@/components/ui/Drawer";
@@ -29,11 +30,10 @@ export function Header() {
   const categories = useAppDataStore((s) => s.categories);
   const products = useAppDataStore((s) => s.products);
   const items = useCartStore((s) => s.items);
-  const hydrated = useCartStore((s) => s.hydrated);
   const openDrawer = useCartStore((s) => s.openDrawer);
-  const authHydrated = useAuthStore((s) => s.hydrated);
+  const mounted = useMounted();
   const currentUser = useCurrentUser();
-  const signedInUser = authHydrated ? currentUser : null;
+  const signedInUser = mounted ? currentUser : null;
 
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -43,7 +43,7 @@ export function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const closeTimerRef = useRef<number | null>(null);
 
-  const count = hydrated ? getCartCount(items) : 0;
+  const count = mounted ? getCartCount(items) : 0;
   const activeProducts = useMemo(
     () => products.filter((p) => p.isActive),
     [products]

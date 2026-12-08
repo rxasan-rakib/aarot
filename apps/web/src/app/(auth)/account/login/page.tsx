@@ -6,14 +6,15 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuthStore, useCurrentUser } from "@/stores/authStore";
 import { useToastStore } from "@/stores/toastStore";
-import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { useMounted } from "@/lib/useMounted";
+import { SITE_CONFIG } from "@/lib/config";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
 export default function CustomerLoginPage() {
   const router = useRouter();
   const login = useAuthStore((s) => s.login);
-  const hydrated = useAuthStore((s) => s.hydrated);
+  const hydrated = useMounted();
   const currentUser = useCurrentUser();
   const showToast = useToastStore((s) => s.showToast);
 
@@ -47,45 +48,38 @@ export default function CustomerLoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[480px] px-4 py-6 sm:px-5 lg:py-10">
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Sign In" },
-        ]}
-      />
-
+    <div className="mx-auto w-full max-w-[440px]">
       <div className="rounded-[12px] border border-line-300 bg-surface p-6 sm:p-8">
-        {/* Clean Mode Switcher: Sign In / Sign Up */}
-        <div className="mb-6 grid grid-cols-2 rounded-[8px] border border-line-300 bg-porcelain-100 p-1 text-[14px] font-semibold">
-          <span className="flex min-h-[40px] items-center justify-center rounded-[6px] bg-green-600 text-white">
-            Sign In
-          </span>
+        <div className="text-center">
           <Link
-            href="/account/signup"
-            className="flex min-h-[40px] items-center justify-center rounded-[6px] text-slate-600 transition-colors duration-150 hover:text-green-600"
+            href="/"
+            aria-label="Go to Aarot home page"
+            className="inline-flex items-baseline font-display text-[48px] font-extrabold leading-none tracking-tight text-green-600 transition-opacity duration-150 hover:opacity-90 sm:text-[54px]"
           >
-            Sign Up
+            <span>{SITE_CONFIG.name.toLowerCase()}</span>
+            <span className="text-marigold-400" aria-hidden="true">
+              .
+            </span>
           </Link>
-        </div>
 
-        <h1 className="text-[26px] text-ink-900 sm:text-[30px]">
-          Welcome back
-        </h1>
-        <p className="mt-1.5 text-[14px] text-slate-600">
-          Sign in to view your saved delivery address and past wholesale orders.
-        </p>
+          <h1 className="mt-4 text-[24px] leading-tight text-ink-900 sm:text-[26px]">
+            Sign In
+          </h1>
+          <p className="mt-1.5 text-[14px] text-slate-600">
+            Access your saved delivery address and past wholesale orders.
+          </p>
+        </div>
 
         {error ? (
           <div
             role="alert"
-            className="mt-4 rounded-[8px] border border-brick-600 bg-porcelain-100 p-3 text-[13px] font-semibold text-brick-600"
+            className="mt-5 rounded-[8px] border border-brick-600 bg-porcelain-100 p-3 text-[13px] font-semibold text-brick-600"
           >
             {error}
           </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} noValidate className="mt-5 flex flex-col gap-4">
+        <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
           <Input
             id="login-identifier"
             label="Mobile number or email"
@@ -137,7 +131,7 @@ export default function CustomerLoginPage() {
           </Button>
         </form>
 
-        <div className="mt-4 rounded-[8px] border border-line-300 bg-porcelain-100 p-3 text-[12px] text-slate-600">
+        <div className="mt-4 rounded-[8px] border border-line-300 bg-porcelain-100 p-3 text-center text-[12px] text-slate-600">
           Demo customer account:{" "}
           <button
             type="button"
@@ -163,8 +157,7 @@ export default function CustomerLoginPage() {
         </p>
 
         <p className="mt-2 text-center text-[12px] text-slate-600">
-          You can also place orders anytime without an account via guest
-          checkout.
+          Guest checkout is always available without signing in.
         </p>
       </div>
     </div>

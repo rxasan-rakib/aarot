@@ -19,8 +19,6 @@ export interface CustomerAccount {
 interface AuthState {
   users: CustomerAccount[];
   currentUserId: string | null;
-  hydrated: boolean;
-  setHydrated: (v: boolean) => void;
   login: (identifier: string, password: string) => { ok: boolean; error?: string };
   signUp: (input: {
     name: string;
@@ -55,8 +53,6 @@ export const useAuthStore = create<AuthState>()(
     (set, get) => ({
       users: [DEMO_CUSTOMER],
       currentUserId: null,
-      hydrated: false,
-      setHydrated: (hydrated) => set({ hydrated }),
 
       login: (identifier, password) => {
         const trimmed = identifier.trim();
@@ -148,9 +144,6 @@ export const useAuthStore = create<AuthState>()(
         users: state.users,
         currentUserId: state.currentUserId,
       }),
-      onRehydrateStorage: () => (state) => {
-        state?.setHydrated(true);
-      },
     }
   )
 );

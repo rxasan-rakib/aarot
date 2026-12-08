@@ -46,6 +46,7 @@ export function FeaturedProductsCarousel({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
+    if ((e.target as HTMLElement).closest("button")) return;
     startXRef.current = e.clientX;
     draggedRef.current = false;
     setDragging(true);

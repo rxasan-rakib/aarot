@@ -10,6 +10,7 @@ interface QuantityStepperProps {
   onChange: (next: number) => void;
   disabled?: boolean;
   label?: string;
+  size?: "md" | "sm";
 }
 
 export function QuantityStepper({
@@ -19,13 +20,16 @@ export function QuantityStepper({
   onChange,
   disabled = false,
   label = "Quantity",
+  size = "md",
 }: QuantityStepperProps) {
   const canDecrement = !disabled && value > min;
   const canIncrement = !disabled && value < max;
 
+  const isSmall = size === "sm";
+
   return (
     <div
-      className="inline-flex items-center rounded-[8px] border border-line-300 bg-surface"
+      className="inline-flex items-center divide-x divide-line-300 rounded-[8px] border border-line-300 bg-surface"
       role="group"
       aria-label={label}
     >
@@ -34,12 +38,23 @@ export function QuantityStepper({
         onClick={() => canDecrement && onChange(value - 1)}
         disabled={!canDecrement}
         aria-label="Decrease quantity"
-        className="flex h-[44px] w-[44px] items-center justify-center rounded-l-[8px] text-ink-900 transition-colors duration-150 hover:bg-porcelain-100 disabled:cursor-not-allowed disabled:text-slate-600/50 cursor-pointer"
+        className={[
+          "flex items-center justify-center rounded-l-[7px] text-ink-900 transition-colors duration-150 hover:bg-porcelain-100 disabled:cursor-not-allowed disabled:text-slate-600/50 cursor-pointer",
+          isSmall ? "h-[32px] w-[32px]" : "h-[44px] w-[44px]",
+        ].join(" ")}
       >
-        <Minus className="h-4 w-4" aria-hidden="true" />
+        <Minus
+          className={isSmall ? "h-3.5 w-3.5" : "h-4 w-4"}
+          aria-hidden="true"
+        />
       </button>
       <span
-        className="min-w-[40px] px-2 text-center text-[16px] font-semibold text-ink-900 tabular-nums"
+        className={[
+          "text-center font-semibold text-ink-900 tabular-nums",
+          isSmall
+            ? "min-w-[30px] px-1.5 text-[14px]"
+            : "min-w-[40px] px-2 text-[16px]",
+        ].join(" ")}
         aria-live="polite"
       >
         {value}
@@ -49,9 +64,15 @@ export function QuantityStepper({
         onClick={() => canIncrement && onChange(value + 1)}
         disabled={!canIncrement}
         aria-label="Increase quantity"
-        className="flex h-[44px] w-[44px] items-center justify-center rounded-r-[8px] text-ink-900 transition-colors duration-150 hover:bg-porcelain-100 disabled:cursor-not-allowed disabled:text-slate-600/50 cursor-pointer"
+        className={[
+          "flex items-center justify-center rounded-r-[7px] text-ink-900 transition-colors duration-150 hover:bg-porcelain-100 disabled:cursor-not-allowed disabled:text-slate-600/50 cursor-pointer",
+          isSmall ? "h-[32px] w-[32px]" : "h-[44px] w-[44px]",
+        ].join(" ")}
       >
-        <Plus className="h-4 w-4" aria-hidden="true" />
+        <Plus
+          className={isSmall ? "h-3.5 w-3.5" : "h-4 w-4"}
+          aria-hidden="true"
+        />
       </button>
     </div>
   );

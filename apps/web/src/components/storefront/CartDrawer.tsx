@@ -84,27 +84,27 @@ export function CartDrawer() {
           {items.map((item) => (
             <li
               key={`${item.productId}-${item.variantId ?? "default"}`}
-              className="flex gap-3 py-4 first:pt-0"
+              className="flex items-start gap-3 py-3 first:pt-0"
             >
               <Link
                 href={`/product/${item.slug}`}
                 onClick={closeDrawer}
-                className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[8px] border border-line-300 bg-porcelain-100"
+                className="relative h-[68px] w-[68px] shrink-0 overflow-hidden rounded-[8px] border border-line-300 bg-porcelain-100"
               >
                 <Image
                   src={item.image}
                   alt={item.name}
                   fill
-                  sizes="80px"
+                  sizes="68px"
                   className="object-cover"
                 />
               </Link>
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex items-start justify-between gap-2">
                   <Link
                     href={`/product/${item.slug}`}
                     onClick={closeDrawer}
-                    className="line-clamp-2 text-[14px] font-semibold text-ink-900 hover:text-green-600"
+                    className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink-900 hover:text-green-600"
                   >
                     {item.name}
                   </Link>
@@ -112,16 +112,19 @@ export function CartDrawer() {
                     type="button"
                     onClick={() => removeItem(item.productId, item.variantId)}
                     aria-label={`Remove ${item.name}`}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-slate-600 hover:bg-porcelain-100 hover:text-brick-600 cursor-pointer"
+                    className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-slate-600 hover:bg-porcelain-100 hover:text-brick-600 cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
                 {item.variantLabel ? (
-                  <p className="text-[12px] text-slate-600">{item.variantLabel}</p>
+                  <p className="text-[12px] leading-tight text-slate-600">
+                    {item.variantLabel}
+                  </p>
                 ) : null}
-                <div className="mt-1 flex items-center justify-between gap-2">
+                <div className="mt-1.5 flex items-center justify-between gap-2">
                   <QuantityStepper
+                    size="sm"
                     value={item.quantity}
                     min={item.minOrderQty}
                     onChange={(next) =>
@@ -129,7 +132,7 @@ export function CartDrawer() {
                     }
                     label={`Quantity for ${item.name}`}
                   />
-                  <span className="font-price text-[16px] text-ink-900">
+                  <span className="font-price text-[15px] text-ink-900">
                     {formatTk(item.unitPriceTk * item.quantity)}
                   </span>
                 </div>

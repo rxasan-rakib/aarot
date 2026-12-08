@@ -7,6 +7,7 @@ import { LogOut, MapPin, Package, User } from "lucide-react";
 import { useAuthStore, useCurrentUser } from "@/stores/authStore";
 import { useAppDataStore } from "@/stores/appDataStore";
 import { useToastStore } from "@/stores/toastStore";
+import { useMounted } from "@/lib/useMounted";
 import { SITE_CONFIG } from "@/lib/config";
 import { normalizeBdPhone } from "@/lib/validation";
 import { formatShortDate, formatTk } from "@/lib/format";
@@ -17,7 +18,7 @@ import { OrderStatusBadge } from "@/components/ui/Badge";
 
 export default function CustomerProfilePage() {
   const router = useRouter();
-  const hydrated = useAuthStore((s) => s.hydrated);
+  const hydrated = useMounted();
   const updateProfile = useAuthStore((s) => s.updateProfile);
   const logout = useAuthStore((s) => s.logout);
   const currentUser = useCurrentUser();
