@@ -353,19 +353,19 @@ export function Header() {
               Home
             </Link>
 
-            {/* 2. ALL CATEGORIES (Opens on hover, stays open while hovering trigger or panel) */}
+            {/* 2. ALL CATEGORIES (Opens mega-panel on hover, navigates to /category/all on click) */}
             <div
               onMouseEnter={openMegaMenu}
               onMouseLeave={scheduleCloseMegaMenu}
               className="flex h-full items-center"
             >
-              <button
-                type="button"
-                onClick={() => setMegaMenuOpen((v) => !v)}
+              <Link
+                href="/category/all"
+                onClick={() => setMegaMenuOpen(false)}
                 aria-expanded={megaMenuOpen}
                 className={[
-                  "inline-flex h-full items-center gap-1.5 uppercase transition-colors duration-150 cursor-pointer",
-                  megaMenuOpen
+                  "inline-flex h-full items-center gap-1.5 uppercase transition-colors duration-150",
+                  pathname === "/category/all" || megaMenuOpen
                     ? "text-green-600"
                     : "text-green-600 hover:opacity-85",
                 ].join(" ")}
@@ -379,7 +379,7 @@ export function Header() {
                   ].join(" ")}
                   aria-hidden="true"
                 />
-              </button>
+              </Link>
             </div>
 
             {/* 3. Individual Categories */}
