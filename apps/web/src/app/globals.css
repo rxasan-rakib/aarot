@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+/*
+ * Aarot Brand Design Tokens (Section 7 & 7.1)
+ * Strict 80 / 15 / 5 surface share:
+ * - ~80% Porcelain canvas (#F3F5F4), white cards (#FFFFFF), 1px line borders (#D9E0DD)
+ * - ~15% Ink (#17211F), Slate (#5B6764), Green (#0E5A4F)
+ * - ~5%  Marigold (#F2B632 - primary buy CTAs only), Brick (#B3392C - error/OOS/sale only)
+ */
+:root {
+  --green-600: #0e5a4f;
+  --marigold-400: #f2b632;
+  --ink-900: #17211f;
+  --slate-600: #5b6764;
+  --porcelain-100: #f3f5f4;
+  --line-300: #d9e0dd;
+  --brick-600: #b3392c;
+  --white: #ffffff;
+}
+
+@theme inline {
+  --color-green-600: var(--green-600);
+  --color-marigold-400: var(--marigold-400);
+  --color-ink-900: var(--ink-900);
+  --color-slate-600: var(--slate-600);
+  --color-porcelain-100: var(--porcelain-100);
+  --color-line-300: var(--line-300);
+  --color-brick-600: var(--brick-600);
+  --color-surface: var(--white);
+
+  --font-sans: "Figtree", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
+
+@layer base {
+  html {
+    background-color: var(--porcelain-100);
+    color: var(--ink-900);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-300) var(--porcelain-100);
+  }
+
+  /* Minimal brand-matched scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--porcelain-100);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-300);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--green-600);
+  }
+
+  body {
+    background-color: var(--porcelain-100);
+    color: var(--ink-900);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-price {
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--ink-900);
+    letter-spacing: -0.02em;
+  }
+
+  /* WCAG 2.1 AA visible keyboard focus */
+  :focus-visible {
+    outline: 2px solid var(--green-600);
+    outline-offset: 2px;
+  }
+
+  /* Prevent accidental shadows anywhere */
+  * {
+    box-shadow: none;
+  }
+}
+
+/* Short 150-200ms utility animations only (Section 7.1) */
+@keyframes aarot-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes aarot-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes aarot-slide-in-bottom {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes aarot-skeleton {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.animate-fade-in {
+  animation: aarot-fade-in 180ms ease-out forwards;
+}
+
+.animate-slide-right {
+  animation: aarot-slide-in-right 180ms ease-out forwards;
+}
+
+.animate-toast-in {
+  animation: aarot-slide-in-bottom 180ms ease-out forwards;
+}
+
+.animate-skeleton {
+  animation: aarot-skeleton 1.4s ease-in-out infinite;
+}
+
+/* Clean horizontal scroll container for mobile category chips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
