@@ -26,15 +26,22 @@ export default function AdminOrdersPage() {
   const showToast = useToastStore((s) => s.showToast);
 
   const [statusFilter, setStatusFilter] = useState<"all" | OrderStatus>("all");
+  const [selectedDate, setSelectedDate] = useState<string>("");
 
   useEffect(() => {
     if (!adminAuthenticated) router.replace("/admin/login");
   }, [adminAuthenticated, router]);
 
   const filteredOrders = useMemo(() => {
-    if (statusFilter === "all") return orders;
-    return orders.filter((o) => o.status === statusFilter);
-  }, [orders, statusFilter]);
+    return orders.filter((o) => {
+      if (statusFilter !== "all" && o.status !== statusFilter) return false;
+      if (selectedDate) {
+        const orderDate = new Date(o.createdAt).toISOString().slice(0, 10);
+        if (orderDate !== selectedDate) return false;
+      }
+      return true;
+    });
+  }, [orders, statusFilter, selectedDate]);
 
   if (!adminAuthenticated) return null;
 
@@ -162,26 +169,57 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
-      {/* Status Filter Chips */}
-      <div className="mt-5 flex flex-wrap gap-2">
-        {STATUS_FILTERS.map((tab) => {
-          const active = statusFilter === tab.id;
-          return (
+      {/* Status Filter Chips & Daily Date Filter */}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {STATUS_FILTERS.map((tab) => {
+            const active = statusFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={[
+                  "min-h-[40px] rounded-[8px] border px-3.5 text-[14px] font-semibold transition-colors duration-150 cursor-pointer",
+                  active
+                    ? "border-green-600 bg-green-600 text-white"
+                    : "border-line-300 bg-surface text-ink-900 hover:border-green-600",
+                ].join(" ")}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="admin-order-date" className="text-[13px] font-semibold text-slate-600">
+            Daily list:
+          </label>
+          <input
+            id="admin-order-date"
+            type="date"
+            value={selectedDate}
+            onChange={(e) => setSelectedDate(e.target.value)}
+            className="min-h-[40px] rounded-[8px] border border-line-300 bg-surface px-3 text-[14px] text-ink-900"
+          />
+          <button
+            type="button"
+            onClick={() => setSelectedDate(new Date().toISOString().slice(0, 10))}
+            className="min-h-[40px] rounded-[8px] border border-green-600 bg-surface px-3 text-[13px] font-semibold text-green-600 hover:bg-porcelain-100 cursor-pointer"
+          >
+            Today
+          </button>
+          {selectedDate ? (
             <button
-              key={tab.id}
               type="button"
-              onClick={() => setStatusFilter(tab.id)}
-              className={[
-                "min-h-[40px] rounded-[8px] border px-3.5 text-[14px] font-semibold transition-colors duration-150 cursor-pointer",
-                active
-                  ? "border-green-600 bg-green-600 text-white"
-                  : "border-line-300 bg-surface text-ink-900 hover:border-green-600",
-              ].join(" ")}
+              onClick={() => setSelectedDate("")}
+              className="min-h-[40px] rounded-[8px] border border-line-300 bg-surface px-3 text-[13px] font-semibold text-slate-600 hover:text-ink-900 cursor-pointer"
             >
-              {tab.label}
+              All dates
             </button>
-          );
-        })}
+          ) : null}
+        </div>
       </div>
 
       {/* Order Cards */}

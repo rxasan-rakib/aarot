@@ -15,6 +15,9 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
   const [zoomOpen, setZoomOpen] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
+  const safeIdx = Math.min(activeIdx, safeImages.length - 1);
+  const current = safeImages[safeIdx] ?? safeImages[0];
+
   const goPrev = () =>
     setActiveIdx((i) => (i === 0 ? safeImages.length - 1 : i - 1));
   const goNext = () =>
@@ -35,8 +38,6 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
     touchStartX.current = null;
   };
 
-  const current = safeImages[activeIdx] ?? safeImages[0];
-
   return (
     <div className="flex flex-col gap-3">
       {/* Main Image */}
@@ -50,9 +51,16 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
           alt={current.alt}
           fill
           priority
+          unoptimized={current.url.startsWith("data:")}
           sizes="(max-width: 1023px) 94vw, 48vw"
           className="object-cover"
         />
+
+        {safeImages.length > 1 ? (
+          <span className="absolute bottom-3 left-3 rounded-[8px] border border-line-300 bg-surface/95 px-2.5 py-1 text-[12px] font-semibold text-ink-900 tabular-nums">
+            {safeIdx + 1} / {safeImages.length}
+          </span>
+        ) : null}
 
         <button
           type="button"
@@ -85,34 +93,41 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
         ) : null}
       </div>
 
-      {/* Thumbnails */}
-      {safeImages.length > 1 ? (
-        <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-          {safeImages.map((img, idx) => (
+      {/* Multiple Small Thumbnail Images Directly Below Main Photo */}
+      <div
+        className="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar"
+        role="tablist"
+        aria-label="Product gallery thumbnails"
+      >
+        {safeImages.map((img, idx) => {
+          const isSelected = idx === safeIdx;
+          return (
             <button
               key={`${img.url}-${idx}`}
               type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-label={`View photo ${idx + 1} of ${safeImages.length}`}
               onClick={() => setActiveIdx(idx)}
-              aria-label={`View photo ${idx + 1}`}
-              aria-pressed={idx === activeIdx}
               className={[
-                "relative h-16 w-16 shrink-0 overflow-hidden rounded-[8px] border bg-porcelain-100 cursor-pointer",
-                idx === activeIdx
+                "relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[8px] bg-porcelain-100 transition-colors duration-150 cursor-pointer sm:h-[80px] sm:w-[80px]",
+                isSelected
                   ? "border-2 border-green-600"
-                  : "border-line-300 hover:border-green-600",
+                  : "border border-line-300 opacity-80 hover:border-green-600 hover:opacity-100",
               ].join(" ")}
             >
               <Image
                 src={img.url}
                 alt={img.alt}
                 fill
-                sizes="64px"
+                unoptimized={img.url.startsWith("data:")}
+                sizes="80px"
                 className="object-cover"
               />
             </button>
-          ))}
-        </div>
-      ) : null}
+          );
+        })}
+      </div>
 
       {/* Fullscreen Zoom Modal */}
       {zoomOpen ? (
@@ -139,6 +154,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
               src={current.url}
               alt={current.alt}
               fill
+              unoptimized={current.url.startsWith("data:")}
               sizes="95vw"
               className="object-contain"
             />

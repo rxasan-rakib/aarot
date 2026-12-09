@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, Copy, ShieldCheck, Truck } from "lucide-react";
+import { Bell, Copy, Share2, ShieldCheck, Truck } from "lucide-react";
 import { useAppDataStore } from "@/stores/appDataStore";
 import { useCartStore } from "@/stores/cartStore";
 import { useToastStore } from "@/stores/toastStore";
@@ -118,6 +118,29 @@ export function ProductDetailClient({ slug }: { slug: string }) {
     } catch {
       showToast("Could not copy link", "error");
     }
+  };
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    const shareText = `${product.name} — ${formatTk(activePriceTk)} on ${SITE_CONFIG.name}`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: product.name,
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // User cancelled native share
+        return;
+      }
+    }
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   const handleNotifySubmit = (e: React.FormEvent) => {
@@ -296,16 +319,26 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 </div>
               )}
 
-              {/* Secondary Share Action (FR-13) */}
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2 text-[14px] font-semibold text-green-600 hover:underline cursor-pointer"
-                >
-                  <Copy className="h-4 w-4" aria-hidden="true" />
-                  Copy product link
-                </button>
+              {/* Secondary Share Actions (FR-13) */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleCopyLink}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2 text-[14px] font-semibold text-green-600 hover:underline cursor-pointer"
+                  >
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    Copy link
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2 text-[14px] font-semibold text-green-600 hover:underline cursor-pointer"
+                  >
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                    Share
+                  </button>
+                </div>
                 <Link
                   href="/help#returns"
                   className="inline-flex min-h-[44px] items-center text-[13px] text-slate-600 hover:text-green-600 hover:underline"

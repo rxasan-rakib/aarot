@@ -83,6 +83,10 @@ export const INITIAL_PRODUCTS: Product[] = [
         alt: "Two matte stoneware ceramic coffee mugs in cream and forest green glaze",
       },
       {
+        url: "/images/products/ceramic-mug-set-detail.jpg",
+        alt: "Close-up detail of satin matte stoneware glaze and handle",
+      },
+      {
         url: "/images/products/melamine-dinner-set.jpg",
         alt: "Matching tableware collection on porcelain surface",
       },
@@ -122,6 +126,14 @@ export const INITIAL_PRODUCTS: Product[] = [
         url: "/images/products/melamine-dinner-set.jpg",
         alt: "White heavy melamine 12-piece dinner plate and bowl set stacked neatly",
       },
+      {
+        url: "/images/products/melamine-dinner-set-detail.jpg",
+        alt: "Close-up of food-grade melamine rim and stacked bowl finish",
+      },
+      {
+        url: "/images/products/ceramic-mug-set.jpg",
+        alt: "Paired dining mugs and everyday crockery",
+      },
     ],
     shortDescription:
       "Food-grade 100% melamine dinnerware designed for daily family meals. Break-resistant, stain-resistant finish with clean matte rim.",
@@ -156,6 +168,14 @@ export const INITIAL_PRODUCTS: Product[] = [
         url: "/images/products/electric-kettle.jpg",
         alt: "Brushed stainless steel 1.8 liter electric kettle with black ergonomic handle",
       },
+      {
+        url: "/images/products/electric-kettle-detail.jpg",
+        alt: "Close-up of brushed 304 stainless steel kettle body and cordless base",
+      },
+      {
+        url: "/images/products/thermal-flask.jpg",
+        alt: "Matching brushed stainless steel drinkware",
+      },
     ],
     shortDescription:
       "Fast-boil 1500W stainless steel body kettle with auto shut-off and dry-boil protection. 360-degree detachable cordless base.",
@@ -188,6 +208,14 @@ export const INITIAL_PRODUCTS: Product[] = [
       {
         url: "/images/products/water-heater.jpg",
         alt: "White vertical cylindrical 30-liter wall-mounted electric water heater geyser",
+      },
+      {
+        url: "/images/products/water-heater-detail.jpg",
+        alt: "Close-up of water heater temperature dial and enamel tank body",
+      },
+      {
+        url: "/images/products/electric-kettle.jpg",
+        alt: "Electric heating appliance family",
       },
     ],
     shortDescription:
@@ -225,6 +253,14 @@ export const INITIAL_PRODUCTS: Product[] = [
         url: "/images/products/granite-frying-pan.jpg",
         alt: "Black granite-coated 26cm non-stick frying pan with tempered glass lid",
       },
+      {
+        url: "/images/products/granite-frying-pan-detail.jpg",
+        alt: "Close-up of 5-layer granite non-stick interior coating and glass lid",
+      },
+      {
+        url: "/images/products/knife-set.jpg",
+        alt: "Paired kitchen cooking and prep tools",
+      },
     ],
     shortDescription:
       "PFOA-free 5-layer granite coated fry pan with heavy induction base and steam-vented tempered glass lid. Cooks evenly with less oil.",
@@ -257,6 +293,14 @@ export const INITIAL_PRODUCTS: Product[] = [
       {
         url: "/images/products/thermal-flask.jpg",
         alt: "Brushed stainless steel 1-liter double-wall vacuum thermal flask",
+      },
+      {
+        url: "/images/products/thermal-flask-detail.jpg",
+        alt: "Close-up of leak-proof stopper and brushed stainless wall",
+      },
+      {
+        url: "/images/products/electric-kettle.jpg",
+        alt: "Matching stainless steel hot water essentials",
       },
     ],
     shortDescription:
@@ -292,6 +336,14 @@ export const INITIAL_PRODUCTS: Product[] = [
         url: "/images/products/knife-set.jpg",
         alt: "5-piece stainless steel kitchen knife set beside a bamboo chopping board",
       },
+      {
+        url: "/images/products/knife-set-detail.jpg",
+        alt: "Close-up of sharp stainless steel blades and natural bamboo grain",
+      },
+      {
+        url: "/images/products/granite-frying-pan.jpg",
+        alt: "Matching daily kitchen cookware",
+      },
     ],
     shortDescription:
       "Sharp rust-resistant stainless steel blades paired with a thick natural bamboo chopping board. Covers everyday meat, vegetable, and fruit prep.",
@@ -318,6 +370,14 @@ export const INITIAL_PRODUCTS: Product[] = [
       {
         url: "/images/products/spice-jars.jpg",
         alt: "Set of six clear borosilicate glass spice jars with bamboo airtight lids",
+      },
+      {
+        url: "/images/products/spice-jars-detail.jpg",
+        alt: "Close-up of airtight bamboo lids and clear borosilicate glass jars",
+      },
+      {
+        url: "/images/products/knife-set.jpg",
+        alt: "Matching natural bamboo kitchen organization set",
       },
     ],
     shortDescription:
@@ -348,6 +408,14 @@ export const INITIAL_PRODUCTS: Product[] = [
         url: "/images/products/ceramic-mug-set.jpg",
         alt: "Wholesale carton of matte stoneware ceramic mugs",
       },
+      {
+        url: "/images/products/ceramic-mug-set-detail.jpg",
+        alt: "Close-up detail of ceramic coffee mug finish",
+      },
+      {
+        url: "/images/products/melamine-dinner-set.jpg",
+        alt: "Matching wholesale crockery stock",
+      },
     ],
     shortDescription:
       "Bulk 12-mug restaurant and office pack in durable matte stoneware. Individually partitioned cardboard slots prevent transit breakage.",
@@ -376,6 +444,14 @@ export const INITIAL_PRODUCTS: Product[] = [
       {
         url: "/images/products/water-heater.jpg",
         alt: "Compact instant wall-mounted electric water heater unit",
+      },
+      {
+        url: "/images/products/water-heater-detail.jpg",
+        alt: "Close-up of instant water heater control dial",
+      },
+      {
+        url: "/images/products/electric-kettle.jpg",
+        alt: "Tested home electric heating appliances",
       },
     ],
     shortDescription:
@@ -406,6 +482,14 @@ export const INITIAL_PRODUCTS: Product[] = [
         url: "/images/products/granite-frying-pan.jpg",
         alt: "Granite non-stick frying pan combo pack",
       },
+      {
+        url: "/images/products/granite-frying-pan-detail.jpg",
+        alt: "Close-up of granite non-stick cooking surface",
+      },
+      {
+        url: "/images/products/knife-set.jpg",
+        alt: "Matching daily cooking essentials",
+      },
     ],
     shortDescription:
       "Two-size everyday cooking combo for eggs, roti, and curries. Thick forged aluminum core resists warping on high-flame gas burners.",
@@ -432,6 +516,14 @@ export const INITIAL_PRODUCTS: Product[] = [
       {
         url: "/images/products/electric-kettle.jpg",
         alt: "Compact 1.0 liter stainless steel electric kettle",
+      },
+      {
+        url: "/images/products/electric-kettle-detail.jpg",
+        alt: "Close-up of stainless steel electric kettle body",
+      },
+      {
+        url: "/images/products/thermal-flask.jpg",
+        alt: "Matching travel hot-water essentials",
       },
     ],
     shortDescription:
@@ -462,6 +554,14 @@ export const INITIAL_PRODUCTS: Product[] = [
         url: "/images/products/spice-jars.jpg",
         alt: "Pack of 12 clear airtight borosilicate glass pantry jars with bamboo lids",
       },
+      {
+        url: "/images/products/spice-jars-detail.jpg",
+        alt: "Close-up of airtight silicone-ring bamboo lids",
+      },
+      {
+        url: "/images/products/knife-set.jpg",
+        alt: "Matching natural bamboo kitchen collection",
+      },
     ],
     shortDescription:
       "Family-size 12-piece borosilicate pantry jar bundle with natural bamboo airtight lids. Ideal for dry spices, lentils, tea leaves, and nuts.",
@@ -490,6 +590,14 @@ export const INITIAL_PRODUCTS: Product[] = [
         url: "/images/products/melamine-dinner-set.jpg",
         alt: "White heavy melamine 6-piece serving bowl and curry dish set",
       },
+      {
+        url: "/images/products/melamine-dinner-set-detail.jpg",
+        alt: "Close-up of melamine curry bowl rim",
+      },
+      {
+        url: "/images/products/ceramic-mug-set.jpg",
+        alt: "Matching daily dining tableware",
+      },
     ],
     shortDescription:
       "Thick food-grade A5 melamine serving bowls with deep rims for curries, rice, and salads. Scratch-resistant matte finish built for daily use.",
@@ -517,6 +625,14 @@ export const INITIAL_PRODUCTS: Product[] = [
       {
         url: "/images/products/thermal-flask.jpg",
         alt: "Double-wall stainless steel 500ml vacuum coffee tumbler",
+      },
+      {
+        url: "/images/products/thermal-flask-detail.jpg",
+        alt: "Close-up of brushed stainless tumbler finish",
+      },
+      {
+        url: "/images/products/ceramic-mug-set.jpg",
+        alt: "Matching coffee and tea drinkware",
       },
     ],
     shortDescription:

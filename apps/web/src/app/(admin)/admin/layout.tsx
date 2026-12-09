@@ -3,7 +3,13 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ExternalLink, LogOut, Package, ShoppingBag } from "lucide-react";
+import {
+  ExternalLink,
+  FolderTree,
+  LogOut,
+  Package,
+  ShoppingBag,
+} from "lucide-react";
 import { SITE_CONFIG } from "@/lib/config";
 import { useAppDataStore } from "@/stores/appDataStore";
 import { ToastContainer } from "@/components/ui/Toast";
@@ -62,6 +68,18 @@ export default function AdminLayout({
                 >
                   <Package className="h-4 w-4" aria-hidden="true" />
                   Products
+                </Link>
+                <Link
+                  href="/admin/categories"
+                  className={[
+                    "inline-flex min-h-[40px] items-center gap-1.5 rounded-[8px] px-3 text-[14px] font-semibold",
+                    pathname.startsWith("/admin/categories")
+                      ? "bg-white text-green-600"
+                      : "text-white hover:bg-white/10",
+                  ].join(" ")}
+                >
+                  <FolderTree className="h-4 w-4" aria-hidden="true" />
+                  Categories
                 </Link>
               </nav>
             </div>

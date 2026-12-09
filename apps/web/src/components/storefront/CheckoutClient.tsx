@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Copy } from "lucide-react";
-import { getCartCount, getCartSubtotal, useCartStore } from "@/stores/cartStore";
+import { getCartCount, useCartStore } from "@/stores/cartStore";
 import { useCheckoutDraftStore } from "@/stores/checkoutDraftStore";
 import { useAppDataStore } from "@/stores/appDataStore";
 import { useCurrentUser } from "@/stores/authStore";
@@ -36,9 +36,12 @@ type FieldErrors = Partial<
 
 export function CheckoutClient() {
   const router = useRouter();
-  const { items, clearCart } = useCartStore();
+  const items = useCartStore((s) => s.items);
+  const removeItem = useCartStore((s) => s.removeItem);
+  const clearCart = useCartStore((s) => s.clearCart);
   const hydrated = useMounted();
   const draft = useCheckoutDraftStore();
+  const products = useAppDataStore((s) => s.products);
   const addOrder = useAppDataStore((s) => s.addOrder);
   const currentUser = useCurrentUser();
   const showToast = useToastStore((s) => s.showToast);
@@ -47,7 +50,47 @@ export function CheckoutClient() {
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const subtotal = getCartSubtotal(items);
+  // Live stock & price validation against current catalog state
+  const validatedItems = useMemo(() => {
+    return items.map((item) => {
+      const liveProduct = products.find((p) => p.id === item.productId);
+      const liveVariant = liveProduct?.variants?.find(
+        (v) => v.id === item.variantId
+      );
+      const liveStock =
+        liveVariant?.stockStatus ?? liveProduct?.stockStatus ?? "out_of_stock";
+      const unavailable =
+        !liveProduct || !liveProduct.isActive || liveStock === "out_of_stock";
+      const liveUnitPriceTk =
+        liveVariant?.priceOverrideTk ?? liveProduct?.priceTk ?? item.unitPriceTk;
+      const priceChanged = liveUnitPriceTk !== item.unitPriceTk;
+
+      return {
+        ...item,
+        liveUnitPriceTk,
+        unavailable,
+        priceChanged,
+      };
+    });
+  }, [items, products]);
+
+  const unavailableItems = useMemo(
+    () => validatedItems.filter((i) => i.unavailable),
+    [validatedItems]
+  );
+  const hasPriceChange = useMemo(
+    () => validatedItems.some((i) => !i.unavailable && i.priceChanged),
+    [validatedItems]
+  );
+
+  const subtotal = useMemo(
+    () =>
+      validatedItems.reduce(
+        (sum, item) => sum + item.liveUnitPriceTk * item.quantity,
+        0
+      ),
+    [validatedItems]
+  );
   const deliveryArea = getDeliveryArea(draft.areaId);
   const total = subtotal + deliveryArea.feeTk;
 
@@ -90,6 +133,14 @@ export function CheckoutClient() {
     e.preventDefault();
     if (isSubmitting) return;
     setSubmitError("");
+
+    if (unavailableItems.length > 0) {
+      setSubmitError(
+        "One or more items in your cart are now out of stock. Please remove them before placing your order."
+      );
+      showToast("Remove out-of-stock items before ordering", "error");
+      return;
+    }
 
     const parsed = checkoutSchema.safeParse({
       customerName: draft.customerName,
@@ -137,12 +188,12 @@ export function CheckoutClient() {
         senderPhone:
           data.paymentMethod === "cod" ? undefined : data.senderPhone || undefined,
         orderNote: data.orderNote || undefined,
-        items: items.map((i) => ({
+        items: validatedItems.map((i) => ({
           productId: i.productId,
           slug: i.slug,
           name: i.name,
           variantLabel: i.variantLabel,
-          unitPriceTk: i.unitPriceTk,
+          unitPriceTk: i.liveUnitPriceTk,
           quantity: i.quantity,
         })),
         subtotalTk: subtotal,
@@ -228,6 +279,46 @@ export function CheckoutClient() {
           saved automatically if your connection drops.
         </p>
       </div>
+
+      {unavailableItems.length > 0 ? (
+        <div
+          role="alert"
+          className="mb-6 rounded-[12px] border border-brick-600 bg-surface p-4 text-[14px]"
+        >
+          <p className="font-semibold text-brick-600">
+            Stock update: {unavailableItems.length}{" "}
+            {unavailableItems.length === 1 ? "item is" : "items are"} no longer
+            available
+          </p>
+          <ul className="mt-2 space-y-2">
+            {unavailableItems.map((item) => (
+              <li
+                key={`${item.productId}-${item.variantId ?? "default"}`}
+                className="flex flex-wrap items-center justify-between gap-2 text-ink-900"
+              >
+                <span>
+                  {item.name}
+                  {item.variantLabel ? ` (${item.variantLabel})` : ""}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeItem(item.productId, item.variantId)}
+                  className="rounded-[6px] border border-brick-600 px-3 py-1 text-[12px] font-semibold text-brick-600 hover:bg-porcelain-100 cursor-pointer"
+                >
+                  Remove item
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {hasPriceChange ? (
+        <div className="mb-6 rounded-[8px] border border-green-600 bg-surface p-3.5 text-[14px] text-ink-900">
+          One or more product prices were updated since you added them to cart.
+          Your order summary below reflects the latest live prices.
+        </div>
+      ) : null}
 
       {submitError ? (
         <div
@@ -419,13 +510,19 @@ export function CheckoutClient() {
           </div>
 
           <ul className="mt-4 divide-y divide-line-300 border-t border-line-300">
-            {items.map((item) => (
+            {validatedItems.map((item) => (
               <li
                 key={`${item.productId}-${item.variantId ?? "default"}`}
                 className="flex items-start justify-between gap-3 py-3 text-[14px]"
               >
                 <div className="min-w-0">
-                  <p className="font-semibold text-ink-900">
+                  <p
+                    className={
+                      item.unavailable
+                        ? "font-semibold text-brick-600 line-through"
+                        : "font-semibold text-ink-900"
+                    }
+                  >
                     {item.name} × {item.quantity}
                   </p>
                   {item.variantLabel ? (
@@ -433,9 +530,14 @@ export function CheckoutClient() {
                       {item.variantLabel}
                     </p>
                   ) : null}
+                  {item.unavailable ? (
+                    <p className="text-[12px] font-semibold text-brick-600">
+                      Out of stock
+                    </p>
+                  ) : null}
                 </div>
                 <span className="shrink-0 font-semibold text-ink-900">
-                  {formatTk(item.unitPriceTk * item.quantity)}
+                  {formatTk(item.liveUnitPriceTk * item.quantity)}
                 </span>
               </li>
             ))}
@@ -472,6 +574,7 @@ export function CheckoutClient() {
               type="submit"
               variant="primary"
               fullWidth
+              disabled={unavailableItems.length > 0}
               isLoading={isSubmitting}
             >
               Place Order — {formatTk(total)}

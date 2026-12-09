@@ -4,12 +4,17 @@ import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Upload } from "lucide-react";
+import { Plus, Trash2, Upload } from "lucide-react";
 import { useAppDataStore } from "@/stores/appDataStore";
 import { useToastStore } from "@/stores/toastStore";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Input";
-import type { Product, StockStatus } from "@/lib/types";
+import type {
+  Product,
+  ProductImage,
+  ProductVariant,
+  StockStatus,
+} from "@/lib/types";
 
 function slugify(text: string): string {
   return text
@@ -26,8 +31,10 @@ export default function AdminProductEditorPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
-  const { adminAuthenticated, products, categories, upsertProduct } =
-    useAppDataStore();
+  const adminAuthenticated = useAppDataStore((s) => s.adminAuthenticated);
+  const products = useAppDataStore((s) => s.products);
+  const categories = useAppDataStore((s) => s.categories);
+  const upsertProduct = useAppDataStore((s) => s.upsertProduct);
   const showToast = useToastStore((s) => s.showToast);
 
   const isNew = id === "new";
@@ -68,9 +75,19 @@ export default function AdminProductEditorPage({
   );
   const [isFeatured, setIsFeatured] = useState(existing?.isFeatured ?? false);
   const [isActive, setIsActive] = useState(existing?.isActive ?? true);
-  const [imageUrl, setImageUrl] = useState(
-    existing?.images[0]?.url ?? "/images/products/ceramic-mug-set.jpg"
+
+  // Multi-image gallery state (Section 10: images (several))
+  const [images, setImages] = useState<ProductImage[]>(
+    existing?.images && existing.images.length > 0
+      ? existing.images
+      : [{ url: "/images/products/ceramic-mug-set.jpg", alt: "Product photo" }]
   );
+
+  // Variants editor state (Section 10: variants (size or color))
+  const [variants, setVariants] = useState<ProductVariant[]>(
+    existing?.variants ?? []
+  );
+
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -79,21 +96,76 @@ export default function AdminProductEditorPage({
 
   if (!adminAuthenticated) return null;
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      showToast("Please select a valid image file", "error");
+  const handleMultiFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+
+    const validFiles = files.filter((f) => f.type.startsWith("image/"));
+    if (validFiles.length === 0) {
+      showToast("Please select valid image files", "error");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setImageUrl(reader.result);
-        showToast("Photo attached (ready to save)");
+
+    validFiles.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          const url = reader.result;
+          setImages((prev) => [
+            ...prev,
+            { url, alt: name.trim() || file.name.replace(/\.[^.]+$/, "") },
+          ]);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    showToast(`Added ${validFiles.length} photo(s)`);
+    e.target.value = "";
+  };
+
+  const makePrimaryImage = (idx: number) => {
+    setImages((prev) => {
+      const next = [...prev];
+      const [picked] = next.splice(idx, 1);
+      return [picked, ...next];
+    });
+    showToast("Primary photo updated");
+  };
+
+  const removeImage = (idx: number) => {
+    setImages((prev) => {
+      if (prev.length <= 1) {
+        showToast("At least one product photo is required", "error");
+        return prev;
       }
-    };
-    reader.readAsDataURL(file);
+      return prev.filter((_, i) => i !== idx);
+    });
+  };
+
+  const addVariantRow = () => {
+    setVariants((prev) => [
+      ...prev,
+      {
+        id: `var-${Date.now()}-${prev.length}`,
+        label: "",
+        type: "size",
+        stockStatus: "in_stock",
+      },
+    ]);
+  };
+
+  const updateVariant = (
+    idx: number,
+    patch: Partial<ProductVariant>
+  ) => {
+    setVariants((prev) =>
+      prev.map((v, i) => (i === idx ? { ...v, ...patch } : v))
+    );
+  };
+
+  const removeVariant = (idx: number) => {
+    setVariants((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -118,12 +190,24 @@ export default function AdminProductEditorPage({
       })
       .filter((s) => s.label && s.value);
 
+    const cleanVariants = variants
+      .filter((v) => v.label.trim().length > 0)
+      .map((v) => ({
+        ...v,
+        label: v.label.trim(),
+        priceOverrideTk:
+          v.priceOverrideTk && v.priceOverrideTk > 0
+            ? Math.round(v.priceOverrideTk)
+            : undefined,
+      }));
+
     const compareVal = compareAtPriceTk ? Number(compareAtPriceTk) : undefined;
     const moqVal = Math.max(1, Number(minOrderQty) || 1);
 
     const nextProduct: Product = {
       id: existing?.id ?? `prod-${Date.now()}`,
-      slug: existing?.slug ?? `${slugify(name)}-${Date.now().toString().slice(-4)}`,
+      slug:
+        existing?.slug ?? `${slugify(name)}-${Date.now().toString().slice(-4)}`,
       name: name.trim(),
       categorySlug: selectedCat.slug,
       categoryName: selectedCat.name,
@@ -133,15 +217,19 @@ export default function AdminProductEditorPage({
         compareVal && !Number.isNaN(compareVal) && compareVal > numericPrice
           ? Math.round(compareVal)
           : undefined,
-      images: [{ url: imageUrl, alt: name.trim() }],
+      images: images.map((img, i) => ({
+        url: img.url,
+        alt: img.alt || `${name.trim()} photo ${i + 1}`,
+      })),
       shortDescription: shortDescription.trim(),
       specs: parsedSpecs,
-      variants: existing?.variants,
+      variants: cleanVariants.length > 0 ? cleanVariants : undefined,
       stockStatus,
       minOrderQty: moqVal,
       bulkPriceNote: bulkPriceNote.trim() || undefined,
       warrantyNote: warrantyNote.trim() || undefined,
-      searchKeywords: existing?.searchKeywords ?? name.toLowerCase().split(/\s+/),
+      searchKeywords:
+        existing?.searchKeywords ?? name.toLowerCase().split(/\s+/),
       isFeatured,
       isActive,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
@@ -153,7 +241,7 @@ export default function AdminProductEditorPage({
   };
 
   return (
-    <div className="mx-auto max-w-[820px] px-4 py-6 sm:px-5 lg:py-8">
+    <div className="mx-auto max-w-[860px] px-4 py-6 sm:px-5 lg:py-8">
       <div className="mb-5 flex items-center justify-between gap-3">
         <h1 className="text-[26px] text-ink-900 sm:text-[32px]">
           {isNew ? "Add new product" : "Edit product"}
@@ -177,41 +265,82 @@ export default function AdminProductEditorPage({
 
       <form
         onSubmit={handleSave}
-        className="flex flex-col gap-5 rounded-[12px] border border-line-300 bg-surface p-5 sm:p-6"
+        className="flex flex-col gap-6 rounded-[12px] border border-line-300 bg-surface p-5 sm:p-6"
       >
-        {/* Image Uploader */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-[12px] border border-line-300 bg-porcelain-100">
-            <Image
-              src={imageUrl}
-              alt={name || "Product preview"}
-              fill
-              sizes="112px"
-              unoptimized={imageUrl.startsWith("data:")}
-              className="object-cover"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <p className="text-[14px] font-semibold text-ink-900">
-              Product photograph
-            </p>
-            <p className="text-[13px] text-slate-600">
-              Square 1:1 photo on a clean light background recommended.
-            </p>
-            <label className="inline-flex min-h-[44px] w-fit cursor-pointer items-center gap-2 rounded-[8px] border border-green-600 bg-surface px-4 text-[14px] font-semibold text-green-600 hover:bg-porcelain-100">
+        {/* Multi-Image Gallery Manager */}
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[14px] font-semibold text-ink-900">
+                Product photos ({images.length})
+              </p>
+              <p className="text-[13px] text-slate-600">
+                Upload multiple square 1:1 photos. The first photo is shown on
+                product cards.
+              </p>
+            </div>
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[8px] border border-green-600 bg-surface px-4 text-[14px] font-semibold text-green-600 hover:bg-porcelain-100">
               <Upload className="h-4 w-4" aria-hidden="true" />
-              <span>Upload photo</span>
+              <span>Add photos</span>
               <input
                 type="file"
                 accept="image/*"
-                onChange={handleFileUpload}
+                multiple
+                onChange={handleMultiFileUpload}
                 className="sr-only"
               />
             </label>
           </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {images.map((img, idx) => (
+              <div
+                key={`${img.url.slice(0, 40)}-${idx}`}
+                className="flex flex-col overflow-hidden rounded-[10px] border border-line-300 bg-porcelain-100"
+              >
+                <div className="relative aspect-square w-full">
+                  <Image
+                    src={img.url}
+                    alt={img.alt || `Photo ${idx + 1}`}
+                    fill
+                    sizes="180px"
+                    unoptimized={img.url.startsWith("data:")}
+                    className="object-cover"
+                  />
+                  {idx === 0 ? (
+                    <span className="absolute left-2 top-2 rounded-[6px] bg-green-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                      Main
+                    </span>
+                  ) : null}
+                </div>
+                <div className="flex items-center justify-between gap-1 border-t border-line-300 bg-surface p-1.5 text-[12px]">
+                  {idx > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => makePrimaryImage(idx)}
+                      className="font-semibold text-green-600 hover:underline cursor-pointer"
+                    >
+                      Set main
+                    </button>
+                  ) : (
+                    <span className="text-slate-600">Cover</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeImage(idx)}
+                    aria-label={`Remove photo ${idx + 1}`}
+                    className="flex h-7 w-7 items-center justify-center rounded-[6px] text-slate-600 hover:bg-porcelain-100 hover:text-brick-600 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* Core Fields */}
+        <div className="grid grid-cols-1 gap-4 border-t border-line-300 pt-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Input
               id="prod-name"
@@ -321,6 +450,97 @@ export default function AdminProductEditorPage({
               onChange={(e) => setSpecsText(e.target.value)}
             />
           </div>
+        </div>
+
+        {/* Variants Editor (Size / Color with optional price & stock override) */}
+        <div className="border-t border-line-300 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[14px] font-semibold text-ink-900">
+                Variants (Size or Color — optional)
+              </p>
+              <p className="text-[13px] text-slate-600">
+                Add sizes or colors with optional price and stock status per
+                variant.
+              </p>
+            </div>
+            <Button variant="secondary" size="sm" onClick={addVariantRow}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add variant
+            </Button>
+          </div>
+
+          {variants.length > 0 ? (
+            <div className="mt-3 flex flex-col gap-2.5">
+              {variants.map((v, idx) => (
+                <div
+                  key={v.id}
+                  className="grid grid-cols-1 gap-2 rounded-[8px] border border-line-300 bg-porcelain-100 p-3 sm:grid-cols-12 sm:items-center"
+                >
+                  <input
+                    type="text"
+                    aria-label="Variant label"
+                    placeholder="e.g., 30 Liter or Cream"
+                    value={v.label}
+                    onChange={(e) =>
+                      updateVariant(idx, { label: e.target.value })
+                    }
+                    className="min-h-[40px] rounded-[8px] border border-line-300 bg-surface px-3 text-[14px] text-ink-900 sm:col-span-4"
+                  />
+                  <select
+                    aria-label="Variant type"
+                    value={v.type}
+                    onChange={(e) =>
+                      updateVariant(idx, {
+                        type: e.target.value as "size" | "color",
+                      })
+                    }
+                    className="min-h-[40px] rounded-[8px] border border-line-300 bg-surface px-2.5 text-[13px] font-semibold text-ink-900 sm:col-span-2"
+                  >
+                    <option value="size">Size</option>
+                    <option value="color">Color</option>
+                  </select>
+                  <input
+                    type="number"
+                    min={0}
+                    aria-label="Variant price override in Tk"
+                    placeholder="Price Tk"
+                    value={v.priceOverrideTk ?? ""}
+                    onChange={(e) =>
+                      updateVariant(idx, {
+                        priceOverrideTk: e.target.value
+                          ? Number(e.target.value)
+                          : undefined,
+                      })
+                    }
+                    className="min-h-[40px] rounded-[8px] border border-line-300 bg-surface px-3 text-[14px] text-ink-900 sm:col-span-2"
+                  />
+                  <select
+                    aria-label="Variant stock status"
+                    value={v.stockStatus}
+                    onChange={(e) =>
+                      updateVariant(idx, {
+                        stockStatus: e.target.value as StockStatus,
+                      })
+                    }
+                    className="min-h-[40px] rounded-[8px] border border-line-300 bg-surface px-2.5 text-[13px] font-semibold text-ink-900 sm:col-span-3"
+                  >
+                    <option value="in_stock">In stock</option>
+                    <option value="few_left">Few left</option>
+                    <option value="out_of_stock">Out of stock</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => removeVariant(idx)}
+                    aria-label="Remove variant"
+                    className="flex h-[40px] w-[40px] items-center justify-center rounded-[8px] border border-line-300 bg-surface text-slate-600 hover:border-brick-600 hover:text-brick-600 cursor-pointer sm:col-span-1"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap gap-6 border-t border-line-300 pt-4">

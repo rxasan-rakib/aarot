@@ -17,7 +17,7 @@ interface ProductCardProps {
   compact?: boolean;
 }
 
-export function ProductCard({
+export const ProductCard = React.memo(function ProductCard({
   product,
   priority = false,
   compact = false,
@@ -34,13 +34,15 @@ export function ProductCard({
 
   const defaultVariant = product.variants?.[0];
   const minQty = product.minOrderQty ?? 1;
+  const primaryImage =
+    product.images[0]?.url || "/images/products/ceramic-mug-set.jpg";
 
   const pushToCart = () => {
     addItem({
       productId: product.id,
       slug: product.slug,
       name: product.name,
-      image: product.images[0]?.url || "/images/products/ceramic-mug-set.jpg",
+      image: primaryImage,
       variantId: defaultVariant?.id,
       variantLabel: defaultVariant?.label,
       unitPriceTk: defaultVariant?.priceOverrideTk ?? product.priceTk,
@@ -80,10 +82,11 @@ export function ProductCard({
         className="relative aspect-square w-full overflow-hidden border-b border-line-300 bg-porcelain-100"
       >
         <Image
-          src={product.images[0]?.url || "/images/products/ceramic-mug-set.jpg"}
+          src={primaryImage}
           alt={product.images[0]?.alt || product.name}
           fill
           priority={priority}
+          unoptimized={primaryImage.startsWith("data:")}
           sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, 22vw"
           className="object-cover"
         />
@@ -95,7 +98,13 @@ export function ProductCard({
       </Link>
 
       {/* Card Content */}
-      <div className={compact ? "flex flex-1 flex-col justify-between gap-2.5 p-3" : "flex flex-1 flex-col justify-between gap-3 p-3 sm:p-3.5"}>
+      <div
+        className={
+          compact
+            ? "flex flex-1 flex-col justify-between gap-2.5 p-3"
+            : "flex flex-1 flex-col justify-between gap-3 p-3 sm:p-3.5"
+        }
+      >
         <div>
           <Link
             href={`/product/${product.slug}`}
@@ -128,11 +137,11 @@ export function ProductCard({
           ) : null}
         </div>
 
-        {/* Dual Action Row matching reference card layout (Solid Green + Outline Green; Marigold stays exclusive) */}
+        {/* Dual Action Row — 44px minimum touch target height (Section 7 & 8) */}
         {isOutOfStock ? (
           <Link
             href={`/product/${product.slug}`}
-            className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[8px] border border-line-300 bg-porcelain-100 px-3 text-[13px] font-semibold text-slate-600 hover:border-green-600 hover:text-green-600"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[8px] border border-line-300 bg-porcelain-100 px-3 text-[13px] font-semibold text-slate-600 hover:border-green-600 hover:text-green-600"
           >
             Notify when back
           </Link>
@@ -142,7 +151,7 @@ export function ProductCard({
               type="button"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={handleAddToCart}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-[8px] border border-green-600 bg-green-600 px-2 text-[12px] font-semibold text-white transition-colors duration-150 hover:brightness-95 cursor-pointer sm:text-[13px]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-green-600 bg-green-600 px-2 text-[12px] font-semibold text-white transition-colors duration-150 hover:brightness-95 cursor-pointer sm:text-[13px]"
             >
               Add to cart
             </button>
@@ -150,7 +159,7 @@ export function ProductCard({
               type="button"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={handleBuyNow}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-[8px] border border-green-600 bg-surface px-2 text-[12px] font-semibold text-green-600 transition-colors duration-150 hover:bg-porcelain-100 cursor-pointer sm:text-[13px]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-green-600 bg-surface px-2 text-[12px] font-semibold text-green-600 transition-colors duration-150 hover:bg-porcelain-100 cursor-pointer sm:text-[13px]"
             >
               Buy Now
             </button>
@@ -159,4 +168,4 @@ export function ProductCard({
       </div>
     </article>
   );
-}
+});

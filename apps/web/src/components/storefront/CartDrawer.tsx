@@ -14,8 +14,11 @@ import { SITE_CONFIG } from "@/lib/config";
 
 export function CartDrawer() {
   const router = useRouter();
-  const { items, drawerOpen, closeDrawer, updateQuantity, removeItem } =
-    useCartStore();
+  const items = useCartStore((s) => s.items);
+  const drawerOpen = useCartStore((s) => s.drawerOpen);
+  const closeDrawer = useCartStore((s) => s.closeDrawer);
+  const updateQuantity = useCartStore((s) => s.updateQuantity);
+  const removeItem = useCartStore((s) => s.removeItem);
 
   const subtotal = getCartSubtotal(items);
   const minDelivery = SITE_CONFIG.deliveryAreas[0].feeTk;

@@ -25,6 +25,8 @@ interface AppDataState {
   lookupOrder: (orderNumber: string, phone: string) => Order | undefined;
   updateOrderStatus: (orderNumber: string, status: OrderStatus) => void;
   upsertProduct: (product: Product) => void;
+  upsertCategory: (category: Category) => void;
+  deleteCategory: (categoryId: string) => void;
   toggleProductStock: (productId: string, status: StockStatus) => void;
   toggleProductVisibility: (productId: string) => void;
   addRestockAlert: (productId: string, productName: string, phone: string) => void;
@@ -88,6 +90,21 @@ export const useAppDataStore = create<AppDataState>()(
           };
         }),
 
+      upsertCategory: (category) =>
+        set((state) => {
+          const exists = state.categories.some((c) => c.id === category.id);
+          return {
+            categories: exists
+              ? state.categories.map((c) => (c.id === category.id ? category : c))
+              : [...state.categories, category],
+          };
+        }),
+
+      deleteCategory: (categoryId) =>
+        set((state) => ({
+          categories: state.categories.filter((c) => c.id !== categoryId),
+        })),
+
       toggleProductStock: (productId, status) =>
         set((state) => ({
           products: state.products.map((p) =>
@@ -117,8 +134,9 @@ export const useAppDataStore = create<AppDataState>()(
         })),
     }),
     {
-      name: "aarot_app_data_v2",
+      name: "aarot_app_data_v3",
       partialize: (state) => ({
+        categories: state.categories,
         products: state.products,
         orders: state.orders,
         restockAlerts: state.restockAlerts,

@@ -33,6 +33,7 @@ export const SITE_CONFIG = {
   ] as const,
   analytics: {
     fbPixelId: process.env.NEXT_PUBLIC_FB_PIXEL_ID || "",
+    gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "",
   },
 } as const;
 

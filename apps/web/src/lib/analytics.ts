@@ -3,6 +3,7 @@
 declare global {
   interface Window {
     fbq?: (...args: unknown[]) => void;
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
@@ -21,6 +22,18 @@ export function trackViewContent(payload: {
     value: payload.priceTk,
     currency: "BDT",
   });
+  window.gtag?.("event", "view_item", {
+    currency: "BDT",
+    value: payload.priceTk,
+    items: [
+      {
+        item_id: payload.id,
+        item_name: payload.name,
+        item_category: payload.category,
+        price: payload.priceTk,
+      },
+    ],
+  });
 }
 
 export function trackAddToCart(payload: {
@@ -37,6 +50,18 @@ export function trackAddToCart(payload: {
     value: payload.priceTk * payload.quantity,
     currency: "BDT",
   });
+  window.gtag?.("event", "add_to_cart", {
+    currency: "BDT",
+    value: payload.priceTk * payload.quantity,
+    items: [
+      {
+        item_id: payload.id,
+        item_name: payload.name,
+        price: payload.priceTk,
+        quantity: payload.quantity,
+      },
+    ],
+  });
 }
 
 export function trackInitiateCheckout(payload: {
@@ -48,6 +73,10 @@ export function trackInitiateCheckout(payload: {
     num_items: payload.itemCount,
     value: payload.subtotalTk,
     currency: "BDT",
+  });
+  window.gtag?.("event", "begin_checkout", {
+    currency: "BDT",
+    value: payload.subtotalTk,
   });
 }
 
@@ -71,4 +100,9 @@ export function trackPurchase(payload: {
     },
     { eventID: payload.orderNumber }
   );
+  window.gtag?.("event", "purchase", {
+    transaction_id: payload.orderNumber,
+    currency: "BDT",
+    value: payload.totalTk,
+  });
 }

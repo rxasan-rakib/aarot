@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -36,6 +36,7 @@ export function Header() {
   const signedInUser = mounted ? currentUser : null;
 
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [searchOpen, setSearchOpen] = useState(false);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -52,18 +53,18 @@ export function Header() {
 
   const matchedProducts = useMemo(
     () =>
-      query.trim().length >= 1
-        ? searchProducts(activeProducts, query).slice(0, 5)
+      deferredQuery.trim().length >= 1
+        ? searchProducts(activeProducts, deferredQuery).slice(0, 5)
         : [],
-    [activeProducts, query]
+    [activeProducts, deferredQuery]
   );
 
   const matchedCategories = useMemo(
     () =>
-      query.trim().length >= 1
-        ? searchCategories(categories, query).slice(0, 3)
+      deferredQuery.trim().length >= 1
+        ? searchCategories(categories, deferredQuery).slice(0, 3)
         : [],
-    [categories, query]
+    [categories, deferredQuery]
   );
 
   const openMegaMenu = () => {
