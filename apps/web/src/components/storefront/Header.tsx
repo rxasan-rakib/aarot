@@ -273,7 +273,7 @@ export function Header() {
             <Link
               href="/order-lookup"
               onClick={() => setMegaMenuOpen(false)}
-              className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[8px] px-2 text-ink-900 transition-colors duration-150 hover:text-green-600"
+              className="hidden min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[8px] px-2 text-ink-900 transition-colors duration-150 hover:text-green-600 md:flex"
             >
               <PackageSearch className="h-5 w-5" aria-hidden="true" />
               <span className="text-[11px] font-semibold leading-none sm:text-[12px]">
@@ -284,7 +284,7 @@ export function Header() {
             <Link
               href="/help"
               onClick={() => setMegaMenuOpen(false)}
-              className="hidden min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[8px] px-2 text-ink-900 transition-colors duration-150 hover:text-green-600 sm:flex"
+              className="hidden min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[8px] px-2 text-ink-900 transition-colors duration-150 hover:text-green-600 md:flex"
             >
               <HelpCircle className="h-5 w-5" aria-hidden="true" />
               <span className="text-[11px] font-semibold leading-none sm:text-[12px]">
@@ -319,7 +319,7 @@ export function Header() {
                 openDrawer();
               }}
               aria-label={`Open shopping cart with ${count} items`}
-              className="relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[8px] px-2 text-ink-900 transition-colors duration-150 hover:text-green-600 cursor-pointer"
+              className="relative hidden min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[8px] px-2 text-ink-900 transition-colors duration-150 hover:text-green-600 cursor-pointer md:flex"
             >
               <span className="relative">
                 <ShoppingBag className="h-5 w-5" aria-hidden="true" />

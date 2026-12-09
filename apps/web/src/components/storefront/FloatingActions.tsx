@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, ShoppingBag } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/config";
+import { getCartCount, useCartStore } from "@/stores/cartStore";
+import { useMounted } from "@/lib/useMounted";
 
 function WhatsAppIcon({ className = "h-6 w-6" }: { className?: string }) {
   return (
@@ -19,6 +21,11 @@ function WhatsAppIcon({ className = "h-6 w-6" }: { className?: string }) {
 
 export function FloatingActions() {
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const items = useCartStore((s) => s.items);
+  const openDrawer = useCartStore((s) => s.openDrawer);
+  const mounted = useMounted();
+
+  const count = mounted ? getCartCount(items) : 0;
 
   useEffect(() => {
     const onScroll = () => {
@@ -50,6 +57,24 @@ export function FloatingActions() {
         </button>
       ) : null}
 
+      {/* Mobile: Floating Cart Button (Replaces WhatsApp & Mobile Navbar Cart) */}
+      <button
+        type="button"
+        onClick={openDrawer}
+        aria-label={`Open shopping cart with ${count} items`}
+        title="Open cart"
+        className="relative flex h-[52px] w-[52px] items-center justify-center rounded-full border border-green-600 bg-green-600 text-white transition-colors duration-150 hover:brightness-95 cursor-pointer md:hidden"
+      >
+        <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+        <span
+          className="absolute -right-1 -top-1 inline-flex min-w-[20px] items-center justify-center rounded-full border border-green-600 bg-surface px-1 py-0.5 text-[11px] font-extrabold leading-none text-green-600 tabular-nums"
+          aria-live="polite"
+        >
+          {count}
+        </span>
+      </button>
+
+      {/* Desktop: WhatsApp Quick Chat Button */}
       <a
         href={`https://wa.me/${SITE_CONFIG.ownerWhatsApp}?text=${encodeURIComponent(
           `Hello ${SITE_CONFIG.name}, I have a question about a product.`
@@ -58,7 +83,7 @@ export function FloatingActions() {
         rel="noopener noreferrer"
         aria-label="Chat with owner on WhatsApp"
         title="Chat on WhatsApp"
-        className="flex h-[50px] w-[50px] items-center justify-center rounded-full border border-green-600 bg-green-600 text-white transition-colors duration-150 hover:brightness-95"
+        className="hidden h-[50px] w-[50px] items-center justify-center rounded-full border border-green-600 bg-green-600 text-white transition-colors duration-150 hover:brightness-95 md:flex"
       >
         <WhatsAppIcon className="h-6 w-6" />
       </a>
