@@ -409,11 +409,12 @@ export function CategoryListingClient({ slug }: { slug: string }) {
         </div>
       </div>
 
-      {/* Mobile Filter Drawer */}
+      {/* Mobile Filter Drawer (Opens Left-to-Right) */}
       <Drawer
         open={mobileFilterOpen}
         onClose={() => setMobileFilterOpen(false)}
         title="Filters"
+        side="left"
         footer={
           <Button
             variant="secondary"
