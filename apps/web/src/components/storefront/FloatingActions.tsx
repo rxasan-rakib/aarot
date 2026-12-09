@@ -35,7 +35,7 @@ export function FloatingActions() {
 
   return (
     <div
-      className="fixed bottom-20 right-4 z-30 flex flex-col items-center gap-2.5 sm:bottom-6 sm:right-6"
+      className="fixed bottom-4 right-4 z-30 flex flex-col items-center gap-2.5 sm:bottom-5 sm:right-5"
       aria-label="Quick actions"
     >
       {showScrollTop ? (

@@ -104,25 +104,28 @@ export function ProductCard({
             {product.name}
           </Link>
 
-          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="font-price text-[16px] leading-tight text-ink-900 sm:text-[18px]">
-              {formatTk(product.priceTk)}
-            </span>
-            {isOnSale && product.compareAtPriceTk ? (
-              <span className="text-[12px] text-slate-600 line-through sm:text-[13px]">
-                {formatTk(product.compareAtPriceTk)}
+          <div className="mt-1.5 flex items-center justify-between gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+              <span className="font-price text-[15px] leading-tight text-ink-900 sm:text-[17px]">
+                {formatTk(product.priceTk)}
               </span>
-            ) : null}
+              {isOnSale && product.compareAtPriceTk ? (
+                <span className="text-[11px] text-slate-600 line-through sm:text-[12px]">
+                  {formatTk(product.compareAtPriceTk)}
+                </span>
+              ) : null}
+            </div>
+            <StockBadge
+              status={product.stockStatus}
+              className="shrink-0 whitespace-nowrap text-[11px]"
+            />
           </div>
 
-          <div className="mt-1.5 flex items-center justify-between gap-1">
-            <StockBadge status={product.stockStatus} />
-            {minQty > 1 ? (
-              <span className="text-[11px] font-semibold text-slate-600">
-                Min {minQty}
-              </span>
-            ) : null}
-          </div>
+          {minQty > 1 ? (
+            <p className="mt-1 text-[11px] font-semibold text-slate-600">
+              Min order: {minQty}
+            </p>
+          ) : null}
         </div>
 
         {/* Dual Action Row matching reference card layout (Solid Green + Outline Green; Marigold stays exclusive) */}

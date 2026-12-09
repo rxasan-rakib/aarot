@@ -134,7 +134,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-6 pb-28 sm:px-5 lg:px-6 lg:py-8 lg:pb-12">
+    <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-5 lg:px-6 lg:py-8">
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },
@@ -274,21 +274,24 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                   </a>
                 </div>
               ) : (
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <QuantityStepper
-                    value={quantity}
-                    min={minQty}
-                    onChange={setQuantity}
-                    label="Product quantity"
-                  />
-                  {/* Single Marigold primary CTA on Desktop */}
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                  <div className="shrink-0">
+                    <QuantityStepper
+                      value={quantity}
+                      min={minQty}
+                      onChange={setQuantity}
+                      label="Product quantity"
+                    />
+                  </div>
+                  {/* Single Marigold primary CTA */}
                   <Button
                     variant="primary"
-                    fullWidth
                     onClick={handleAddToCart}
-                    className="flex-1"
+                    className="min-w-0 flex-1 px-3 text-[14px] sm:px-5 sm:text-[16px]"
                   >
-                    Add to Cart — {formatTk(activePriceTk * quantity)}
+                    <span className="truncate">
+                      Add to Cart — {formatTk(activePriceTk * quantity)}
+                    </span>
                   </Button>
                 </div>
               )}
@@ -386,36 +389,6 @@ export function ProductDetailClient({ slug }: { slug: string }) {
           </div>
         </section>
       ) : null}
-
-      {/* Mobile Sticky Bottom Bar (Section 8: price + Add to Cart on product pages) */}
-      <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-line-300 bg-surface px-4 py-3 lg:hidden">
-        <div className="mx-auto flex max-w-[640px] items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[12px] text-slate-600">
-              {selectedVariant ? selectedVariant.label : "Total"}
-            </p>
-            <p className="font-price text-[20px] leading-tight text-ink-900">
-              {formatTk(activePriceTk * quantity)}
-            </p>
-          </div>
-          {isOutOfStock ? (
-            <Button
-              variant="secondary"
-              onClick={() =>
-                document
-                  .getElementById("notify-phone")
-                  ?.scrollIntoView({ behavior: "smooth", block: "center" })
-              }
-            >
-              Notify when back
-            </Button>
-          ) : (
-            <Button variant="primary" onClick={handleAddToCart}>
-              Add to Cart
-            </Button>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

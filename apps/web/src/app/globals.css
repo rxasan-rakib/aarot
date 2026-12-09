@@ -116,6 +116,15 @@
   }
 }
 
+@keyframes aarot-slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 @keyframes aarot-slide-in-bottom {
   from {
     transform: translateY(16px);
@@ -143,6 +152,10 @@
 
 .animate-slide-right {
   animation: aarot-slide-in-right 180ms ease-out forwards;
+}
+
+.animate-slide-left {
+  animation: aarot-slide-in-left 180ms ease-out forwards;
 }
 
 .animate-toast-in {

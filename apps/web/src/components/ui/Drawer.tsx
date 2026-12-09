@@ -7,11 +7,21 @@ interface DrawerProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  headerContent?: React.ReactNode;
+  side?: "right" | "left";
   children: React.ReactNode;
   footer?: React.ReactNode;
 }
 
-export function Drawer({ open, onClose, title, children, footer }: DrawerProps) {
+export function Drawer({
+  open,
+  onClose,
+  title,
+  headerContent,
+  side = "right",
+  children,
+  footer,
+}: DrawerProps) {
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -28,9 +38,14 @@ export function Drawer({ open, onClose, title, children, footer }: DrawerProps) 
 
   if (!open) return null;
 
+  const isLeft = side === "left";
+
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end"
+      className={[
+        "fixed inset-0 z-50 flex",
+        isLeft ? "justify-start" : "justify-end",
+      ].join(" ")}
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -40,9 +55,20 @@ export function Drawer({ open, onClose, title, children, footer }: DrawerProps) 
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative z-10 flex h-full w-full max-w-[400px] flex-col border-l border-line-300 bg-surface animate-slide-right">
+      <div
+        className={[
+          "relative z-10 flex h-full w-full max-w-[340px] flex-col bg-surface sm:max-w-[400px]",
+          isLeft
+            ? "border-r border-line-300 animate-slide-left"
+            : "border-l border-line-300 animate-slide-right",
+        ].join(" ")}
+      >
         <div className="flex items-center justify-between border-b border-line-300 px-4 py-3">
-          <h2 className="text-[20px] font-extrabold text-ink-900">{title}</h2>
+          {headerContent ? (
+            headerContent
+          ) : (
+            <h2 className="text-[20px] font-extrabold text-ink-900">{title}</h2>
+          )}
           <button
             type="button"
             onClick={onClose}

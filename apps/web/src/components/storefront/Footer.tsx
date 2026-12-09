@@ -10,9 +10,9 @@ export function Footer() {
   return (
     <footer className="mt-10 border-t border-line-300 bg-surface">
       <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-5 lg:px-6">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Brand & Contact */}
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+          {/* Brand & Socials */}
+          <div className="col-span-2 lg:col-span-1">
             <Link
               href="/"
               className="inline-flex items-center font-display text-[26px] font-extrabold tracking-tight text-green-600 transition-opacity duration-150 hover:opacity-85"
@@ -133,7 +133,7 @@ export function Footer() {
           </div>
 
           {/* Policy */}
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <h3 className="font-sans text-[14px] font-semibold text-ink-900">
               Policy
             </h3>

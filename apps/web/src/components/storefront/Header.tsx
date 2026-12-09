@@ -41,6 +41,7 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
+  const mobileSearchRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<number | null>(null);
 
   const count = mounted ? getCartCount(items) : 0;
@@ -85,7 +86,10 @@ export function Header() {
 
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inHeader = headerRef.current?.contains(target) ?? false;
+      const inMobileSearch = mobileSearchRef.current?.contains(target) ?? false;
+      if (!inHeader && !inMobileSearch) {
         setSearchOpen(false);
         setMegaMenuOpen(false);
       }
@@ -463,39 +467,136 @@ export function Header() {
         </div>
       </header>
 
-      {/* Mobile Pure Search Strip */}
-      <div className="border-b border-line-300 bg-surface px-4 py-2.5 sm:px-5 lg:hidden">
-        <form
-          onSubmit={handleSearchSubmit}
-          role="search"
-          className="flex h-[44px] w-full items-stretch overflow-hidden rounded-[8px] border border-line-300 bg-surface focus-within:border-green-600"
-        >
-          <label htmlFor="mobile-search-input" className="sr-only">
-            Search products
-          </label>
-          <input
-            id="mobile-search-input"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search mugs, crockery, kettle, geyser..."
-            className="min-w-0 flex-1 px-3.5 text-[15px] text-ink-900 placeholder:text-slate-600 focus:outline-none"
-          />
-          <button
-            type="submit"
-            aria-label="Search products"
-            className="flex w-[46px] shrink-0 items-center justify-center bg-green-600 text-white cursor-pointer"
+      {/* Mobile Pure Search Strip with Instant Typo-Tolerant Suggestions */}
+      <div
+        ref={mobileSearchRef}
+        className="relative z-30 border-b border-line-300 bg-surface px-4 py-2.5 sm:px-5 lg:hidden"
+      >
+        <div className="relative">
+          <form
+            onSubmit={handleSearchSubmit}
+            role="search"
+            className="flex h-[44px] w-full items-stretch overflow-hidden rounded-[8px] border border-line-300 bg-surface focus-within:border-green-600"
           >
-            <Search className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </form>
+            <label htmlFor="mobile-search-input" className="sr-only">
+              Search products
+            </label>
+            <input
+              id="mobile-search-input"
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSearchOpen(true);
+              }}
+              onFocus={() => setSearchOpen(true)}
+              placeholder="Search mugs, crockery, kettle, geyser..."
+              autoComplete="off"
+              className="min-w-0 flex-1 px-3.5 text-[15px] text-ink-900 placeholder:text-slate-600 focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Search products"
+              className="flex w-[46px] shrink-0 items-center justify-center bg-green-600 text-white cursor-pointer"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+
+          {hasSuggestions ? (
+            <div
+              className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-[12px] border border-line-300 bg-surface"
+              role="listbox"
+              aria-label="Mobile search suggestions"
+            >
+              {matchedCategories.length > 0 ? (
+                <div className="border-b border-line-300 px-3 py-2.5">
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                    Categories
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {matchedCategories.map((cat) => (
+                      <Link
+                        key={cat.id}
+                        href={`/category/${cat.slug}`}
+                        onClick={() => setSearchOpen(false)}
+                        className="inline-flex min-h-[34px] items-center rounded-[8px] border border-line-300 bg-porcelain-100 px-3 text-[13px] font-semibold text-green-600 hover:border-green-600"
+                      >
+                        {cat.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {matchedProducts.length > 0 ? (
+                <ul className="divide-y divide-line-300">
+                  {matchedProducts.map((product) => (
+                    <li key={product.id}>
+                      <Link
+                        href={`/product/${product.slug}`}
+                        onClick={() => setSearchOpen(false)}
+                        className="flex items-center gap-3 px-3 py-2.5 hover:bg-porcelain-100"
+                      >
+                        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[6px] border border-line-300 bg-porcelain-100">
+                          <Image
+                            src={
+                              product.images[0]?.url ||
+                              "/images/products/ceramic-mug-set.jpg"
+                            }
+                            alt={product.name}
+                            fill
+                            sizes="40px"
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[14px] font-semibold text-ink-900">
+                            {product.name}
+                          </p>
+                          <p className="text-[12px] text-slate-600">
+                            {product.categoryName}
+                          </p>
+                        </div>
+                        <span className="font-price shrink-0 text-[14px] text-ink-900">
+                          {formatTk(product.priceTk)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+
+              <Link
+                href={`/search?q=${encodeURIComponent(query.trim())}`}
+                onClick={() => setSearchOpen(false)}
+                className="block border-t border-line-300 bg-porcelain-100 px-4 py-2.5 text-center text-[13px] font-semibold text-green-600 hover:underline"
+              >
+                View all results for &ldquo;{query.trim()}&rdquo;
+              </Link>
+            </div>
+          ) : null}
+        </div>
       </div>
 
-      {/* Mobile Scalable Categories Drawer */}
+      {/* Mobile Scalable Categories Drawer (Opens Left-to-Right with Brand Logo at top) */}
       <Drawer
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
-        title="Categories"
+        title="Navigation menu"
+        side="left"
+        headerContent={
+          <Link
+            href="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className="inline-flex items-baseline font-display text-[26px] font-extrabold leading-none tracking-tight text-green-600"
+          >
+            <span>{SITE_CONFIG.name.toLowerCase()}</span>
+            <span className="text-marigold-400" aria-hidden="true">
+              .
+            </span>
+          </Link>
+        }
         footer={
           <div className="flex flex-col gap-2">
             <Link

@@ -59,23 +59,23 @@ export function HomeClient() {
 
           <Link
             href="/category/water-heaters"
-            className="relative block aspect-square w-full overflow-hidden rounded-[12px] border border-line-300 bg-green-600 lg:col-span-4 lg:aspect-auto lg:h-[410px]"
+            className="hidden overflow-hidden rounded-[12px] border border-line-300 bg-green-600 lg:relative lg:col-span-4 lg:block lg:h-[410px]"
           >
             <Image
               src="/images/banners/hero-side-banner.jpg"
               alt="Aarot Appliances Corner — Water Heaters and Electric Kettles from Tk 980"
               fill
               priority
-              sizes="(max-width: 1023px) 96vw, 33vw"
+              sizes="33vw"
               className="object-cover"
             />
           </Link>
         </div>
       </section>
 
-      {/* SECTION 2: 4-Column Category Promo Strip */}
-      <section aria-label="Popular categories" className="mt-5">
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* SECTION 2: 4-Column Category Promo Strip (Horizontal Card Style — 2 per row on Mobile, 4 on Desktop) */}
+      <section aria-label="Popular categories" className="mt-4 sm:mt-5">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3.5 lg:grid-cols-4">
           {[
             {
               title: "Mugs & Drinkware",
@@ -109,28 +109,28 @@ export function HomeClient() {
             <Link
               key={card.href}
               href={card.href}
-              className="group flex items-center overflow-hidden rounded-[12px] border border-line-300 bg-surface transition-colors duration-150 hover:border-green-600"
+              className="group flex items-stretch overflow-hidden rounded-[12px] border border-line-300 bg-surface transition-colors duration-150 hover:border-green-600"
             >
-              <div className="relative h-[112px] w-[112px] shrink-0 border-r border-line-300 bg-porcelain-100">
+              <div className="relative min-h-[82px] w-[66px] shrink-0 border-r border-line-300 bg-porcelain-100 sm:h-[112px] sm:w-[112px]">
                 <Image
                   src={card.img}
                   alt={card.alt}
                   fill
-                  sizes="112px"
+                  sizes="(max-width: 639px) 72px, 112px"
                   className="object-cover"
                 />
               </div>
-              <div className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-3">
-                <p className="truncate text-[15px] font-semibold leading-snug text-ink-900 group-hover:text-green-600">
+              <div className="flex min-w-0 flex-1 flex-col justify-center px-2 py-2 sm:px-3.5 sm:py-3">
+                <p className="line-clamp-1 text-[12px] font-semibold leading-snug text-ink-900 group-hover:text-green-600 sm:text-[15px]">
                   {card.title}
                 </p>
-                <p className="mt-1 text-[13px] text-slate-600">
-                  Starts at:{" "}
-                  <span className="font-price text-[14px] text-ink-900">
+                <p className="mt-0.5 text-[11px] leading-tight text-slate-600 sm:mt-1 sm:text-[13px]">
+                  <span className="hidden sm:inline">Starts at: </span>
+                  <span className="font-price text-[12px] text-ink-900 sm:text-[14px]">
                     {formatTk(card.startsAt)}
                   </span>
                 </p>
-                <span className="mt-2 inline-block text-[12px] font-semibold uppercase tracking-wide text-green-600 underline underline-offset-4">
+                <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-wide text-green-600 underline underline-offset-4 sm:mt-2 sm:text-[12px]">
                   Shop now
                 </span>
               </div>
@@ -283,66 +283,66 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* SECTION 8: 4-Column Trust & Ordering Strip */}
+      {/* SECTION 8: 4-Column Trust & Ordering Strip (2x2 on Mobile, 4-Col on Desktop) */}
       <section
         aria-label="Store guarantees and ordering flow"
-        className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4"
       >
-        <div className="flex items-start gap-3 rounded-[12px] border border-line-300 bg-surface p-4">
+        <div className="flex flex-col items-start gap-2 rounded-[12px] border border-line-300 bg-surface p-3 sm:flex-row sm:gap-3 sm:p-4">
           <Clock
             className="mt-0.5 h-5 w-5 shrink-0 text-green-600"
             aria-hidden="true"
           />
           <div>
-            <p className="text-[14px] font-semibold text-ink-900">
+            <p className="text-[13px] font-semibold leading-snug text-ink-900 sm:text-[14px]">
               Daily {SITE_CONFIG.marketCloseTime} Dispatch
             </p>
-            <p className="mt-0.5 text-[13px] text-slate-600">
+            <p className="mt-0.5 text-[12px] leading-snug text-slate-600 sm:text-[13px]">
               Stock confirmed with seller &amp; shipped after market close
             </p>
           </div>
         </div>
 
-        <div className="flex items-start gap-3 rounded-[12px] border border-line-300 bg-surface p-4">
+        <div className="flex flex-col items-start gap-2 rounded-[12px] border border-line-300 bg-surface p-3 sm:flex-row sm:gap-3 sm:p-4">
           <ShieldCheck
             className="mt-0.5 h-5 w-5 shrink-0 text-green-600"
             aria-hidden="true"
           />
           <div>
-            <p className="text-[14px] font-semibold text-ink-900">
+            <p className="text-[13px] font-semibold leading-snug text-ink-900 sm:text-[14px]">
               Verified Wholesale Stock
             </p>
-            <p className="mt-0.5 text-[13px] text-slate-600">
+            <p className="mt-0.5 text-[12px] leading-snug text-slate-600 sm:text-[13px]">
               Real product photos &amp; seller warranty on appliances
             </p>
           </div>
         </div>
 
-        <div className="flex items-start gap-3 rounded-[12px] border border-line-300 bg-surface p-4">
+        <div className="flex flex-col items-start gap-2 rounded-[12px] border border-line-300 bg-surface p-3 sm:flex-row sm:gap-3 sm:p-4">
           <Truck
             className="mt-0.5 h-5 w-5 shrink-0 text-green-600"
             aria-hidden="true"
           />
           <div>
-            <p className="text-[14px] font-semibold text-ink-900">
+            <p className="text-[13px] font-semibold leading-snug text-ink-900 sm:text-[14px]">
               24h Breakage Cover
             </p>
-            <p className="mt-0.5 text-[13px] text-slate-600">
+            <p className="mt-0.5 text-[12px] leading-snug text-slate-600 sm:text-[13px]">
               Safe crockery packing with fast photo replacement
             </p>
           </div>
         </div>
 
-        <div className="flex items-start gap-3 rounded-[12px] border border-line-300 bg-surface p-4">
+        <div className="flex flex-col items-start gap-2 rounded-[12px] border border-line-300 bg-surface p-3 sm:flex-row sm:gap-3 sm:p-4">
           <Wallet
             className="mt-0.5 h-5 w-5 shrink-0 text-green-600"
             aria-hidden="true"
           />
           <div>
-            <p className="text-[14px] font-semibold text-ink-900">
+            <p className="text-[13px] font-semibold leading-snug text-ink-900 sm:text-[14px]">
               Flexible Payments
             </p>
-            <p className="mt-0.5 text-[13px] text-slate-600">
+            <p className="mt-0.5 text-[12px] leading-snug text-slate-600 sm:text-[13px]">
               Cash on Delivery, bKash, or Nagad with TrxID
             </p>
           </div>
