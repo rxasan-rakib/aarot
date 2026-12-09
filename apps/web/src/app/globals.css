@@ -72,7 +72,7 @@
     background-color: var(--porcelain-100);
     color: var(--ink-900);
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1,

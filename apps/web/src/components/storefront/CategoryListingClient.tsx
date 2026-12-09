@@ -12,7 +12,13 @@ import { EmptyState } from "@/components/ui/EmptyState";
 
 type SortOption = "newest" | "price_asc" | "price_desc";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 12;
+
+const PRICE_PRESETS = [
+  { label: "Under Tk 1,000", min: "", max: "1000" },
+  { label: "Tk 1,000 – Tk 2,500", min: "1000", max: "2500" },
+  { label: "Over Tk 2,500", min: "2500", max: "" },
+] as const;
 
 export function CategoryListingClient({ slug }: { slug: string }) {
   const categories = useAppDataStore((s) => s.categories);
@@ -28,16 +34,22 @@ export function CategoryListingClient({ slug }: { slug: string }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
+  const activeProducts = useMemo(
+    () => products.filter((p) => p.isActive),
+    [products]
+  );
+
   const filtered = useMemo(() => {
     const minVal = minPrice ? Number(minPrice) : null;
     const maxVal = maxPrice ? Number(maxPrice) : null;
 
-    const list = products.filter((p) => {
-      if (!p.isActive) return false;
+    const list = activeProducts.filter((p) => {
       if (!isAll && p.categorySlug !== slug) return false;
       if (inStockOnly && p.stockStatus === "out_of_stock") return false;
-      if (minVal !== null && !Number.isNaN(minVal) && p.priceTk < minVal) return false;
-      if (maxVal !== null && !Number.isNaN(maxVal) && p.priceTk > maxVal) return false;
+      if (minVal !== null && !Number.isNaN(minVal) && p.priceTk < minVal)
+        return false;
+      if (maxVal !== null && !Number.isNaN(maxVal) && p.priceTk > maxVal)
+        return false;
       return true;
     });
 
@@ -46,7 +58,7 @@ export function CategoryListingClient({ slug }: { slug: string }) {
       if (sortBy === "price_desc") return b.priceTk - a.priceTk;
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
-  }, [products, isAll, slug, inStockOnly, minPrice, maxPrice, sortBy]);
+  }, [activeProducts, isAll, slug, inStockOnly, minPrice, maxPrice, sortBy]);
 
   if (!isAll && !category) {
     return (
@@ -88,50 +100,83 @@ export function CategoryListingClient({ slug }: { slug: string }) {
   };
 
   const filterFormContent = (
-    <div className="flex flex-col gap-5">
-      {/* Category Quick Links */}
-      <div>
-        <p className="mb-2 text-[14px] font-semibold text-ink-900">Category</p>
-        <div className="flex flex-wrap gap-1.5">
-          <Link
-            href="/category/all"
-            onClick={() => setMobileFilterOpen(false)}
-            className={[
-              "inline-flex min-h-[38px] items-center rounded-[8px] border px-3 text-[13px] font-semibold transition-colors duration-150",
-              isAll
-                ? "border-green-600 bg-green-600 text-white"
-                : "border-line-300 bg-surface text-ink-900 hover:border-green-600",
-            ].join(" ")}
-          >
-            All
-          </Link>
-          {categories.map((c) => (
+    <div className="flex flex-col divide-y divide-line-300">
+      {/* 1. Categories — Vertical Stacked List (One Below Another) */}
+      <div className="pb-4">
+        <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider text-slate-600">
+          Categories
+        </p>
+        <ul className="flex flex-col gap-1">
+          <li>
             <Link
-              key={c.id}
-              href={`/category/${c.slug}`}
+              href="/category/all"
               onClick={() => setMobileFilterOpen(false)}
               className={[
-                "inline-flex min-h-[38px] items-center rounded-[8px] border px-3 text-[13px] font-semibold transition-colors duration-150",
-                c.slug === slug
-                  ? "border-green-600 bg-green-600 text-white"
-                  : "border-line-300 bg-surface text-ink-900 hover:border-green-600",
+                "flex min-h-[40px] w-full items-center justify-between rounded-[8px] px-3 py-2 text-[14px] font-semibold transition-colors duration-150",
+                isAll
+                  ? "bg-green-600 text-white"
+                  : "text-ink-900 hover:bg-porcelain-100 hover:text-green-600",
               ].join(" ")}
             >
-              {c.name}
+              <span className="truncate">All Products</span>
+              <span
+                className={[
+                  "ml-2 rounded-[6px] px-1.5 py-0.5 text-[12px] tabular-nums",
+                  isAll
+                    ? "bg-white/20 text-white"
+                    : "bg-porcelain-100 text-slate-600",
+                ].join(" ")}
+              >
+                {activeProducts.length}
+              </span>
             </Link>
-          ))}
-        </div>
+          </li>
+
+          {categories.map((c) => {
+            const active = c.slug === slug;
+            const catCount = activeProducts.filter(
+              (p) => p.categorySlug === c.slug
+            ).length;
+            return (
+              <li key={c.id}>
+                <Link
+                  href={`/category/${c.slug}`}
+                  onClick={() => setMobileFilterOpen(false)}
+                  className={[
+                    "flex min-h-[40px] w-full items-center justify-between rounded-[8px] px-3 py-2 text-[14px] font-semibold transition-colors duration-150",
+                    active
+                      ? "bg-green-600 text-white"
+                      : "text-ink-900 hover:bg-porcelain-100 hover:text-green-600",
+                  ].join(" ")}
+                >
+                  <span className="truncate">{c.name}</span>
+                  <span
+                    className={[
+                      "ml-2 rounded-[6px] px-1.5 py-0.5 text-[12px] tabular-nums",
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-porcelain-100 text-slate-600",
+                    ].join(" ")}
+                  >
+                    {catCount}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      {/* Price Range */}
-      <div className="border-t border-line-300 pt-4">
-        <p className="mb-2 text-[14px] font-semibold text-ink-900">
-          Price range (Tk)
+      {/* 2. Price Range */}
+      <div className="py-4">
+        <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider text-slate-600">
+          Price Range (Tk)
         </p>
+
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label htmlFor="filter-min" className="text-[12px] text-slate-600">
-              Min Tk
+              Min
             </label>
             <input
               id="filter-min"
@@ -141,12 +186,12 @@ export function CategoryListingClient({ slug }: { slug: string }) {
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
               placeholder="0"
-              className="mt-1 min-h-[44px] w-full rounded-[8px] border border-line-300 bg-surface px-3 text-[15px] text-ink-900"
+              className="mt-1 min-h-[40px] w-full rounded-[8px] border border-line-300 bg-surface px-2.5 text-[14px] text-ink-900 focus:border-green-600"
             />
           </div>
           <div>
             <label htmlFor="filter-max" className="text-[12px] text-slate-600">
-              Max Tk
+              Max
             </label>
             <input
               id="filter-max"
@@ -156,30 +201,69 @@ export function CategoryListingClient({ slug }: { slug: string }) {
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
               placeholder="10000"
-              className="mt-1 min-h-[44px] w-full rounded-[8px] border border-line-300 bg-surface px-3 text-[15px] text-ink-900"
+              className="mt-1 min-h-[40px] w-full rounded-[8px] border border-line-300 bg-surface px-2.5 text-[14px] text-ink-900 focus:border-green-600"
             />
           </div>
         </div>
+
+        <div className="mt-2.5 flex flex-col gap-1">
+          {PRICE_PRESETS.map((preset) => {
+            const active =
+              minPrice === preset.min && maxPrice === preset.max;
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => {
+                  if (active) {
+                    setMinPrice("");
+                    setMaxPrice("");
+                  } else {
+                    setMinPrice(preset.min);
+                    setMaxPrice(preset.max);
+                  }
+                }}
+                className={[
+                  "flex min-h-[36px] w-full items-center rounded-[8px] border px-3 text-left text-[13px] font-semibold transition-colors duration-150 cursor-pointer",
+                  active
+                    ? "border-green-600 bg-porcelain-100 text-green-600"
+                    : "border-transparent text-slate-600 hover:bg-porcelain-100 hover:text-ink-900",
+                ].join(" ")}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Availability */}
-      <div className="border-t border-line-300 pt-4">
-        <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[15px] font-semibold text-ink-900">
+      {/* 3. Availability */}
+      <div className="pt-4">
+        <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-slate-600">
+          Availability
+        </p>
+        <label className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-[8px] px-1 text-[14px] font-semibold text-ink-900">
           <input
             type="checkbox"
             checked={inStockOnly}
             onChange={(e) => setInStockOnly(e.target.checked)}
-            className="h-5 w-5 accent-green-600"
+            className="h-4 w-4 accent-green-600"
           />
           <span>In stock only</span>
         </label>
-      </div>
 
-      {hasFilters ? (
-        <Button variant="secondary" fullWidth onClick={resetFilters}>
-          Clear filters
-        </Button>
-      ) : null}
+        {hasFilters ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            fullWidth
+            onClick={resetFilters}
+            className="mt-3"
+          >
+            Clear all filters
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 
@@ -231,19 +315,31 @@ export function CategoryListingClient({ slug }: { slug: string }) {
         </div>
       </div>
 
+      {/* Two-Column Layout: Sticky Pinned Filters Left + Independently Scrollable Products Right */}
       <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
-        {/* Desktop Left Sidebar Filters */}
+        {/* Desktop Sticky Pinned Sidebar (Full natural height, no internal scroll — stops cleanly above Footer) */}
         <aside
           aria-label="Product filters"
-          className="hidden w-[256px] shrink-0 rounded-[12px] border border-line-300 bg-surface p-4 lg:block"
+          className="hidden w-[264px] shrink-0 rounded-[12px] border border-line-300 bg-surface lg:sticky lg:top-[132px] lg:block"
         >
-          <h2 className="mb-4 font-sans text-[16px] font-semibold text-ink-900">
-            Filters
-          </h2>
-          {filterFormContent}
+          <div className="flex items-center justify-between border-b border-line-300 px-4 py-3.5">
+            <h2 className="font-sans text-[15px] font-semibold text-ink-900">
+              Filters
+            </h2>
+            {hasFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-[12px] font-semibold text-green-600 hover:underline cursor-pointer"
+              >
+                Reset
+              </button>
+            ) : null}
+          </div>
+          <div className="p-4">{filterFormContent}</div>
         </aside>
 
-        {/* Main Results Column */}
+        {/* Scrollable Products Column */}
         <div className="min-w-0 flex-1">
           <div className="mb-4 hidden items-center justify-between lg:flex">
             <p className="text-[14px] text-slate-600">
@@ -292,6 +388,7 @@ export function CategoryListingClient({ slug }: { slug: string }) {
                     key={product.id}
                     product={product}
                     priority={idx < 2}
+                    compact
                   />
                 ))}
               </div>
@@ -302,7 +399,8 @@ export function CategoryListingClient({ slug }: { slug: string }) {
                     variant="secondary"
                     onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
                   >
-                    Load more products ({filtered.length - visibleCount} remaining)
+                    Load more products ({filtered.length - visibleCount}{" "}
+                    remaining)
                   </Button>
                 </div>
               ) : null}
@@ -315,7 +413,7 @@ export function CategoryListingClient({ slug }: { slug: string }) {
       <Drawer
         open={mobileFilterOpen}
         onClose={() => setMobileFilterOpen(false)}
-        title="Filter products"
+        title="Filters"
         footer={
           <Button
             variant="secondary"
